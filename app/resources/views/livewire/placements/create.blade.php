@@ -58,8 +58,8 @@
         <fieldset class="card">
             <legend class="text-lg font-bold text-brand-navy px-1">{{ __('students.create.sections.company') }}</legend>
             <div class="flex flex-wrap gap-4 mb-4" role="radiogroup" aria-label="{{ __('students.create.sections.company') }}">
-                <label class="inline-flex items-center gap-2 min-h-11"><input type="radio" value="existing" wire:model.live="companyMode" class="size-5 accent-brand-navy">{{ __('students.create.company.mode_existing') }}</label>
-                <label class="inline-flex items-center gap-2 min-h-11"><input type="radio" value="new" wire:model.live="companyMode" class="size-5 accent-brand-navy">{{ __('students.create.company.mode_new') }}</label>
+                <label class="inline-flex items-center gap-2 min-h-11"><input type="radio" name="companyMode" value="existing" wire:model.live="companyMode" class="size-5 accent-brand-navy">{{ __('students.create.company.mode_existing') }}</label>
+                <label class="inline-flex items-center gap-2 min-h-11"><input type="radio" name="companyMode" value="new" wire:model.live="companyMode" class="size-5 accent-brand-navy">{{ __('students.create.company.mode_new') }}</label>
             </div>
 
             @if ($companyMode === 'existing')
@@ -117,7 +117,7 @@
                             <div class="flex flex-wrap gap-x-4">
                                 @foreach (\App\Domain\Placements\Models\PlacementPeriod::WEEKDAYS as $day)
                                     <label class="inline-flex items-center gap-2 min-h-11">
-                                        <input type="checkbox" value="{{ $day }}" wire:model.change="periods.{{ $i }}.weekdays" class="size-5 accent-brand-navy">
+                                        <input type="checkbox" name="periods[{{ $i }}][weekdays][]" value="{{ $day }}" wire:model.change="periods.{{ $i }}.weekdays" class="size-5 accent-brand-navy">
                                         {{ __('students.weekdays.'.$day) }}
                                     </label>
                                 @endforeach
@@ -131,7 +131,7 @@
                         </div>
                         <div class="grid gap-x-4 sm:grid-cols-2 items-end">
                             <label class="inline-flex items-center gap-2 min-h-11 mb-4">
-                                <input type="checkbox" wire:model.change="periods.{{ $i }}.rotating" class="size-5 accent-brand-navy">
+                                <input type="checkbox" name="periods[{{ $i }}][rotating]" wire:model.change="periods.{{ $i }}.rotating" class="size-5 accent-brand-navy">
                                 {{ __('students.create.periods.rotating') }}
                             </label>
                             <x-form.input :name="'periods.'.$i.'.hours_per_day'" inputmode="decimal" :label="__('students.create.periods.hours_per_day')"
