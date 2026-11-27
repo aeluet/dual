@@ -100,5 +100,8 @@ return [
         'disk' => 'imports',
         'max_kb' => 5120,
         'max_rows' => 5000,
+        // E3: DNI/NIE control letter. Always enforced in production; can be relaxed elsewhere because the
+        // anonymised fixtures carry invalid letters (then it is only a warning). See tests/Fixtures/README.md.
+        'strict_dni' => (bool) env('DUAL_IMPORT_STRICT_DNI', true),
     ],
 ];
