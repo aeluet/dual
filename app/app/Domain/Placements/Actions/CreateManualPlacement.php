@@ -153,7 +153,7 @@ final class CreateManualPlacement
             'starts_on' => $period->startsOn,
             'ends_on' => $period->endsOn,
             'days' => $hours->days,
-            'weekdays' => array_values($period->weekdays),
+            'weekdays' => $period->weekdays,
             'slot1_start' => $period->slot1Start,
             'slot1_end' => $period->slot1End,
             'slot2_start' => $period->slot2Start,

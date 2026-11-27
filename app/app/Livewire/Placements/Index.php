@@ -1,0 +1,207 @@
+<?php
+
+namespace App\Livewire\Placements;
+
+use App\Domain\Catalog\Models\AcademicYear;
+use App\Domain\Catalog\Models\Cycle;
+use App\Domain\Identity\Enums\Role;
+use App\Domain\Placements\Contracts\NextTaskResolver;
+use App\Domain\Placements\Enums\ContractType;
+use App\Domain\Placements\Enums\Modality;
+use App\Domain\Placements\Enums\PlacementStatus;
+use App\Domain\Placements\Exports\PlacementsExport;
+use App\Domain\Placements\Models\Placement;
+use App\Domain\Placements\Models\Student;
+use App\Domain\Placements\Support\PlacementFilters;
+use App\Livewire\Shared\Column;
+use App\Livewire\Shared\DataTable;
+use App\Models\User;
+use App\Support\Logging\SecurityLog;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Url;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+
+/**
+ * "Mis alumnos" (RF-LST-01…04): admin sees every placement, a tutor only theirs
+ * (Placement::visibleTo). Server pagination, whitelisted sort, filters in the URL, eager
+ * loading (RNF-06). Search by exact DNI only for the admin, through the blind index.
+ *
+ * @extends DataTable<Placement>
+ */
+#[Layout('components.layouts.app')]
+class Index extends DataTable
+{
+    #[Url(as: 'year', history: true)]
+    public string $year = '';
+
+    #[Url(as: 'cycle', history: true)]
+    public string $cycle = '';
+
+    #[Url(as: 'modality', history: true)]
+    public string $modality = '';
+
+    #[Url(as: 'company', history: true)]
+    public string $company = '';
+
+    #[Url(as: 'tutor', history: true)]
+    public string $tutor = '';
+
+    #[Url(as: 'status', history: true)]
+    public string $status = '';
+
+    #[Url(as: 'contract', history: true)]
+    public string $contract = '';
+
+    /** Never put in the URL: it may hold a DNI. */
+    public string $search = '';
+
+    /** @var array<int, string>|null next task labels of the current page (NextTaskResolver) */
+    private ?array $nextTasks = null;
+
+    public function mount(): void
+    {
+        parent::mount();
+
+        if ($this->year === '') {
+            $this->year = (string) (AcademicYear::query()->current()->value('id') ?? '');
+        }
+    }
+
+    protected function authorizeAccess(): void
+    {
+        $this->authorize('viewAny', Placement::class);
+    }
+
+    private function user(): User
+    {
+        /** @var User $user */
+        $user = auth()->user();
+
+        return $user;
+    }
+
+    public function filters(): PlacementFilters
+    {
+        $user = $this->user();
+
+        return PlacementFilters::fromArray([
+            'year' => $this->year,
+            'cycle' => $this->cycle,
+            'modality' => in_array($this->modality, Modality::values(), true) ? $this->modality : null,
+            'company' => $this->company,
+            'tutor' => $user->isAdmin() ? $this->tutor : null,
+            'status' => in_array($this->status, PlacementStatus::values(), true) ? $this->status : null,
+            'contract' => in_array($this->contract, ContractType::values(), true) ? $this->contract : null,
+            'search' => $this->search,
+        ], allowDniSearch: $user->can('searchByDni', Student::class));
+    }
+
+    protected function query(): Builder
+    {
+        return $this->filters()
+            ->apply(Placement::visibleTo($this->user()))
+            ->join('students', 'students.id', '=', 'placements.student_id')
+            ->leftJoin('companies', 'companies.id', '=', 'placements.company_id')
+            ->select('placements.*')
+            ->with(['student', 'cycle', 'company', 'tutor']);
+    }
+
+    protected function defaultSort(): string
+    {
+        return 'student';
+    }
+
+    protected function columns(): array
+    {
+        $columns = [
+            Column::make('student', (string) __('students.list.columns.student'))
+                ->sortable('students.last_name_1')
+                ->rowHeader()
+                ->view('livewire.placements.partials.student-link', fn (Placement $p): array => ['placement' => $p]),
+            Column::make('cycle', (string) __('students.list.columns.cycle'))->value(fn (Placement $p): string => $p->cycle->code),
+            Column::make('company', (string) __('students.list.columns.company'))->sortable('companies.name')->value(fn (Placement $p): string => $p->company_id === null ? '—' : $p->company->name),
+            Column::make('modality', (string) __('students.list.columns.modality'))->sortable('placements.modality')->value(fn (Placement $p): string => $p->modality->label()),
+            Column::make('status', (string) __('students.list.columns.status'))
+                ->sortable('placements.status')
+                ->view('partials.table.status-chip', fn (Placement $p): array => ['status' => $p->status]),
+            Column::make('next_task', (string) __('students.list.columns.next_task'))->value(fn (Placement $p): string => $this->nextTaskFor($p)),
+        ];
+
+        if ($this->user()->isAdmin()) {
+            $columns[] = Column::make('tutor', (string) __('students.list.columns.tutor'))
+                ->value(fn (Placement $p): string => $p->tutor !== null ? $p->tutor->name : (string) __('students.list.no_tutor'));
+        }
+
+        return $columns;
+    }
+
+    /** E8 integration point: replace the NextTaskResolver binding. */
+    private function nextTaskFor(Placement $placement): string
+    {
+        return $this->nextTasks[$placement->id] ?? '—';
+    }
+
+    protected function caption(): string
+    {
+        return (string) __('students.list.caption');
+    }
+
+    protected function emptyMessage(): string
+    {
+        if (! $this->onlyYearFilter()) {
+            return (string) __('students.list.empty_filtered');
+        }
+
+        return (string) ($this->user()->isAdmin() ? __('students.list.empty_admin') : __('students.list.empty_tutor'));
+    }
+
+    private function onlyYearFilter(): bool
+    {
+        return $this->cycle === '' && $this->modality === '' && $this->company === '' && $this->tutor === ''
+            && $this->status === '' && $this->contract === '' && $this->search === '';
+    }
+
+    public function updated(string $property): void
+    {
+        if (in_array($property, ['year', 'cycle', 'modality', 'company', 'tutor', 'status', 'contract', 'search'], true)) {
+            $this->resetPage();
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->authorizeAccess();
+        $this->reset(['cycle', 'modality', 'company', 'tutor', 'status', 'contract', 'search']);
+        $this->resetPage();
+    }
+
+    /** RF-LST-03: Excel of the filtered view, admin only. */
+    public function export(): BinaryFileResponse
+    {
+        $this->authorize('create', Placement::class);
+        SecurityLog::event('placements_exported', ['filtered' => ! $this->filters()->isEmpty()]);
+
+        return Excel::download(new PlacementsExport($this->user(), $this->filters()), 'ikasleak-'.now()->format('Ymd-His').'.xlsx');
+    }
+
+    public function render(): View
+    {
+        $view = parent::render();
+        $data = $view->getData();
+
+        // Cell closures run while the view renders, so they already see the resolved labels.
+        $this->nextTasks = app(NextTaskResolver::class)->forPlacements($data['rows']->items());
+
+        return view('livewire.placements.index', $data + [
+            'isAdmin' => $this->user()->isAdmin(),
+            'years' => AcademicYear::query()->orderByDesc('start_year')->pluck('code', 'id')->all(),
+            'cycles' => Cycle::query()->orderBy('code')->pluck('code', 'id')->all(),
+            'tutors' => $this->user()->isAdmin()
+                ? User::query()->role(Role::Tutor->value)->orderBy('name')->pluck('name', 'id')->all()
+                : [],
+        ])->title((string) __('students.list.title'));
+    }
+}

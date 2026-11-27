@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\Models\AcademicYear;
 use App\Domain\Catalog\Models\Cycle;
 use App\Domain\Placements\Actions\ChangeInstructor;
 use App\Domain\Placements\Actions\CreateManualPlacement;
@@ -24,8 +25,10 @@ use App\Domain\Placements\Support\PeriodData;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Database\Factories\AcademicYearFactory;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
+use Spatie\Activitylog\Models\Activity;
 
 function e5ManualData(array $overrides = []): ManualPlacementData
 {
@@ -75,7 +78,7 @@ it('creates a manual placement with student, new company and computed periods', 
 
 it('links an existing DNI instead of duplicating the student (E5 acceptance)', function () {
     $existing = Student::factory()->create(['dni' => '12345678Z', 'first_name' => 'Ane', 'email' => null]);
-    Placement::factory()->create(['student_id' => $existing->id, 'academic_year_id' => App\Domain\Catalog\Models\AcademicYear::factory()->forYear(2020)->create()->id]);
+    Placement::factory()->create(['student_id' => $existing->id, 'academic_year_id' => AcademicYear::factory()->forYear(2020)->create()->id]);
 
     $placement = app(CreateManualPlacement::class)(e5ManualData(['dni' => ' 12345678-z ', 'firstName' => 'Otro']), $this->admin);
 
@@ -134,7 +137,7 @@ it('updates instructor details without the phone in the audit log', function () 
     app(UpdateInstructor::class)($instructor, new InstructorData('Jon', 'Agirre', '699000000'));
 
     expect($instructor->fresh()->phone)->toBe('699000000')
-        ->and(json_encode(Spatie\Activitylog\Models\Activity::query()->get()->toArray()))->not->toContain('699000000');
+        ->and(json_encode(Activity::query()->get()->toArray()))->not->toContain('699000000');
 });
 
 it('updates student, placement and company data; email change fires the event', function () {
@@ -179,7 +182,7 @@ it('refreshes statuses that moved with the dates (dual:refresh-statuses)', funct
 });
 
 it('schedules dual:refresh-statuses daily at 06:00', function () {
-    $event = collect(app(Illuminate\Console\Scheduling\Schedule::class)->events())
+    $event = collect(app(Schedule::class)->events())
         ->first(fn ($e) => str_contains((string) $e->command, 'dual:refresh-statuses'));
 
     expect($event)->not->toBeNull()->and($event->expression)->toBe('0 6 * * *');
