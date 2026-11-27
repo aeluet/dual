@@ -5,6 +5,7 @@ namespace App\Domain\Catalog\Notifications;
 use App\Domain\Catalog\Models\Cycle;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -13,7 +14,7 @@ use Illuminate\Notifications\Notification;
  * C-12: a tutor changed the IE catalogue of a cycle; the other tutors of the cycle and the admins are told.
  * Minimal content (SEC-22): cycle, who and what kind of change, with a link to the app.
  */
-final class CatalogChangedNotification extends Notification implements ShouldQueue
+final class CatalogChangedNotification extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 
