@@ -37,7 +37,9 @@ Developer pages (local only): `/dev/styleguide`, `/dev/csp-spike` (logged in).
 
 ## Production notes
 
-- `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` and a **different** `DNI_HASH_KEY` are mandatory (checked at boot).
-- `SESSION_SECURE_COOKIE=true`, HTTPS forced; configure trusted proxies with concrete IPs (SEC-02).
+- `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY` and a **different** `DNI_HASH_KEY` are mandatory (checked at boot). `APP_DEBUG=true` is refused in every environment except `local` and `testing`.
+- `SESSION_SECURE_COOKIE=true`, HTTPS forced.
+- Trusted proxies (SEC-02): `TRUSTED_PROXIES=10.0.0.10,10.0.0.11` (comma-separated IPs or CIDR of the load balancer / reverse proxy). Empty = no proxy is trusted and `X-Forwarded-*` is ignored. `*` is never honoured and blocks the boot outside local (`EnsureRequiredKeys`). Without it, the login/reset rate limits and the logs see the proxy IP instead of the client's.
+- No "remember me": sessions end after 120 min of inactivity and admins pass the TOTP challenge in every session (ADR-0017).
 - PHP `expose_php=Off` (the built-in dev server adds `X-Powered-By`).
 - Queue worker + `schedule:run` cron (ADR-0011).

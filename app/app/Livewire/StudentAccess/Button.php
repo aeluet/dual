@@ -84,7 +84,7 @@ class Button extends Component
         // re-render with the new email/status
     }
 
-    public function dialogId(): string
+    protected function dialogId(): string
     {
         return 'send-access-'.$this->placementId;
     }

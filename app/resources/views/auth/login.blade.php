@@ -9,10 +9,7 @@
         <x-form.input name="email" type="email" :label="__('auth.fields.email')" :value="old('email')" autocomplete="username" required autofocus />
         <x-form.input name="password" type="password" :label="__('auth.fields.password')" autocomplete="current-password" required />
 
-        <div class="mb-6 flex items-center gap-2">
-            <input id="remember" name="remember" type="checkbox" class="size-5 accent-brand-navy">
-            <label for="remember">{{ __('auth.login.remember') }}</label>
-        </div>
+        {{-- No "remember me" (SEC-03, ADR-0017): sessions end after 120 min of inactivity. --}}
 
         <div class="flex flex-wrap items-center justify-between gap-4">
             <button type="submit" class="btn btn-primary">{{ __('auth.login.submit') }}</button>

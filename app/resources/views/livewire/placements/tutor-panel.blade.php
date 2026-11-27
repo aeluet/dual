@@ -32,7 +32,7 @@
             </form>
 
             <x-confirm-dialog :id="'confirm-tutor-'.$placement->id" :title="__('tutors.assign.confirm_title')" :confirm-label="__('tutors.panel.assign')" confirm-action="assign">
-                <p>{{ __('tutors.assign.confirm_one', ['student' => $placement->student->full_name, 'tutor' => $this->selectedTutorName()]) }}</p>
+                <p>{{ __('tutors.assign.confirm_one', ['student' => $placement->student->full_name, 'tutor' => $selectedTutorName]) }}</p>
                 @if ($current)<p class="mt-2">{{ __('tutors.assign.confirm_change', ['previous' => $current->name]) }}</p>@endif
             </x-confirm-dialog>
         @endif

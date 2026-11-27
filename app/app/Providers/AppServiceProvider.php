@@ -2,18 +2,26 @@
 
 namespace App\Providers;
 
+use App\Domain\Catalog\Models\Cycle;
 use App\Domain\Catalog\Models\LearningOutcome;
 use App\Domain\Catalog\Models\Module;
 use App\Domain\Documents\Models\Document;
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\Imports\Models\ImportRun;
+use App\Domain\Placements\Models\Company;
+use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\Student;
 use App\Domain\Shared\Security\DniHasher;
+use App\Http\Middleware\EnsureTwoFactorForAdmins;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
+use App\Policies\CompanyPolicy;
+use App\Policies\CyclePolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\FollowUpPolicy;
 use App\Policies\ImportRunPolicy;
+use App\Policies\InstructorPolicy;
 use App\Policies\LearningOutcomePolicy;
 use App\Policies\ModulePolicy;
 use App\Policies\PlacementPolicy;
@@ -34,6 +42,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -63,6 +72,9 @@ class AppServiceProvider extends ServiceProvider
             fn (string $modelName): string => 'Database\\Factories\\'.class_basename($modelName).'Factory'
         );
 
+        // A2 (ADR-0017): Livewire update requests re-run these route middlewares too.
+        Livewire::addPersistentMiddleware([EnsureUserIsActive::class, EnsureTwoFactorForAdmins::class]);
+
         $this->registerPolicies();
         $this->registerPasswordPolicy();
         $this->registerSecurityLogListeners();
@@ -78,6 +90,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FollowUp::class, FollowUpPolicy::class);
         Gate::policy(ImportRun::class, ImportRunPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Cycle::class, CyclePolicy::class);
+        Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::policy(Instructor::class, InstructorPolicy::class);
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());
     }

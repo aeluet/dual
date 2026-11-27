@@ -55,7 +55,7 @@ Test credentials (local, `DevSeeder`): see `README.md`.
 
 ## 4. Navigation menu — one file per epic
 
-Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, `label` lang key, `icon`, `roles`, `order`, `active` pattern, optional `feature` / `can`). See `config/navigation/core.php` for the contract and order ranges. The layout (`components/layouts/app.blade.php`) is never touched. Icons available: see `resources/views/components/icon.blade.php` (add new `@case`s at the end if needed).
+Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, `label` lang key, `icon`, `roles`, `order`, `active` pattern, optional `feature` / `can` / `hide_for_roles` — hides the entry when the user also has one of those roles, e.g. the tutor catalog for an admin+tutor). See `config/navigation/core.php` for the contract and order ranges. The layout (`components/layouts/app.blade.php`) is never touched. Icons available: see `resources/views/components/icon.blade.php` (add new `@case`s at the end if needed).
 
 ## 5. Translations — one file per domain
 
@@ -71,8 +71,12 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 
 - **Placements are only queried through `Placement::visibleTo($user)`** outside `app/Domain` (arch test forbids `Placement::query()/where()/find()…` in `app/Livewire` and `app/Http`).
 - Every Livewire method that reads or writes calls `$this->authorize(...)`; public props holding ids use `#[Locked]`.
+- **Public Livewire methods are browser-callable actions**: they return `void` and authorise. Helpers that return data (lookups, URLs, names, search results) are `protected`/`private` and are computed in `render()` (views may call `$this->helper()`). `tests/Arch/LivewirePublicMethodsTest.php` enforces it; a justified exception (a download/redirect action) goes into its allow-list (ADR-0017).
+- Companies and instructors are shared: use `changeCompany` (Placement, admin only), `Company::update` and `Instructor::update` (CompanyPolicy / InstructorPolicy), not `Placement::update`, before touching them (ADR-0017).
+- Pages addressed by placement/document id resolve through `Placement::visibleTo($user)->findOrFail()` → 404 when not visible; keep 403 for actions on what the user can see.
 - Current tutor = `placements.tutor_id` (ADR-08). Helpers: `$placement->isTutoredBy($user)`, `$placement->belongsToStudentUser($user)`, `$user->isAdmin()/isTutor()/isStudent()`.
 - Abilities already defined (use them, extend the policy if needed): Placement `viewAny, view, create, update, updateModality, assignTutor, manageInstructor, updateStudentEmail, sendInvitation, viewTutoring, manageTutoring, viewPlan, generateReport, viewHistory, delete(false)`; Document `viewAny(placement), view, download, create(placement), delete`; Module/LearningOutcome `viewAny, view, create, update, import(cycle)`; FollowUp `viewAny(placement), view, create(placement), update, close, reopen`; ImportRun `viewAny, view, create(kind), apply, discard`; User `viewAny, create, update, invite`; Gate `viewAdminDashboard`.
+- Tests: `$this->actingAs($user)` marks the session as having passed the 2FA challenge when the user has 2FA (`Tests\TestCase`); use `$this->be($user)` to test a session without it.
 - **Authorisation tests = datasets** `[role, ability, own?, allowed]`, see `tests/Authorization/PlacementPolicyTest.php` (helpers `actor($role)` and `placementFor($user, $role, $own)` are defined there; copy the pattern into your own file, e.g. `tests/Authorization/DocumentDownloadTest.php`, and also hit the HTTP route/Livewire component: 200 vs 403). One row per cell of spec §3 you touch.
 
 ## 7. Extension points (contracts other epics rely on)
@@ -91,6 +95,8 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 | Cycle alias | `CycleAlias::resolve($rawName)` (normalises), `CycleName::codeFromIeFileName()` | E2, E3, E4 |
 | Calendar match keys | `students.match_name` (= `PersonName::matchKey(l1, l2, first)`), `companies.name_normalized` | E4 |
 | Security log | `App\Support\Logging\SecurityLog::event('snake_case_event', [...ids only])` (masks DNI/emails) | all |
+| Exports | `App\Support\Spreadsheet\SafeCell::text()/row()` on every exported cell (CSV/Excel formula injection); Excel exports also bind values as text (`config/excel.php`) | all exports |
+| OOXML checks | `App\Support\Files\ZipContainer::expandsOver()/entries()` (zip bomb, macros, external links) before parsing an uploaded Office file | imports, documents |
 | Masking for UX-04 | `MaskPersonalData::email()` → `a•••@example.com` | E7 |
 | Files | disks `documents`, `imports` (private) ; limits in `config('dual.documents')`, `config('dual.imports')` | E2–E4, E8 |
 | Config | `config('dual.*')`: grading, tasks, invitation_ttl_days, reminder_days_before, retention_years, features, security, formats | all |

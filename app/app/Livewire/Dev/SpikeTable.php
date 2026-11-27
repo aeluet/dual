@@ -16,6 +16,8 @@ class SpikeTable extends DataTable
 {
     public int $perPage = 2;
 
+    public const PER_PAGE_OPTIONS = [2];
+
     protected function authorizeAccess(): void
     {
         abort_unless(app()->isLocal() || app()->runningUnitTests(), 404);

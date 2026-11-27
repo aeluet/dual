@@ -19,7 +19,6 @@ return [
 
     'login' => [
         'title' => 'Iniciar sesión',
-        'remember' => 'Recordarme en este dispositivo',
         'submit' => 'Iniciar sesión',
         'forgot' => '¿Has olvidado la contraseña?',
     ],

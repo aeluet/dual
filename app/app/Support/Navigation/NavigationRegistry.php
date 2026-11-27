@@ -82,6 +82,12 @@ final class NavigationRegistry
             return false;
         }
 
+        /** @var list<string> $hiddenFor an entry superseded by another one for these roles (e.g. admin + tutor) */
+        $hiddenFor = (array) ($entry['hide_for_roles'] ?? []);
+        if ($hiddenFor !== [] && $user->hasAnyRole($hiddenFor)) {
+            return false;
+        }
+
         return ! isset($entry['can']) || Gate::forUser($user)->allows((string) $entry['can']);
     }
 }

@@ -5,16 +5,18 @@ namespace App\Support\Boot;
 use RuntimeException;
 
 /**
- * SEC-01: refuse to serve requests without the mandatory secrets, or with debug on in production.
+ * SEC-01: refuse to serve requests without the mandatory secrets, or with debug on outside
+ * local/testing (B10). SEC-02 / M5: TRUSTED_PROXIES must list concrete IPs, never "*".
  */
 final class EnsureRequiredKeys
 {
     /**
      * @return list<string> problems found (empty = OK)
      */
-    public static function problems(?string $appKey, ?string $dniHashKey, string $environment, bool $debug): array
+    public static function problems(?string $appKey, ?string $dniHashKey, string $environment, bool $debug, ?string $trustedProxies = null): array
     {
         $problems = [];
+        $relaxed = in_array($environment, ['local', 'testing'], true);
 
         if (blank($appKey)) {
             $problems[] = 'APP_KEY is missing.';
@@ -26,8 +28,13 @@ final class EnsureRequiredKeys
             $problems[] = 'DNI_HASH_KEY must be different from APP_KEY (ADR-12).';
         }
 
-        if ($environment === 'production' && $debug) {
-            $problems[] = 'APP_DEBUG must be false in production.';
+        if ($debug && ! $relaxed) {
+            $problems[] = 'APP_DEBUG must be false outside local and testing.';
+        }
+
+        $proxies = array_map(trim(...), explode(',', (string) $trustedProxies));
+        if (! $relaxed && array_intersect($proxies, ['*', '**']) !== []) {
+            $problems[] = 'TRUSTED_PROXIES must list concrete IPs, never "*".';
         }
 
         return $problems;
@@ -40,6 +47,7 @@ final class EnsureRequiredKeys
             (string) config('dual.security.dni_hash_key'),
             (string) config('app.env'),
             (bool) config('app.debug'),
+            config('dual.security.trusted_proxies'),
         );
 
         if ($problems !== []) {

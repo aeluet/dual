@@ -60,6 +60,10 @@ return [
         // SEC-09: TOTP 2FA is mandatory for admins. Can only be switched off in the local env.
         'admin_two_factor_required' => (bool) env('DUAL_ADMIN_2FA_REQUIRED', true),
 
+        // SEC-02 / M5: comma-separated IPs (or CIDR) of the reverse proxies whose X-Forwarded-*
+        // headers are trusted. Empty = none. "*" is refused outside local (EnsureRequiredKeys).
+        'trusted_proxies' => env('TRUSTED_PROXIES'),
+
         // Blind index key for DNI/NIE (ADR-12). Must differ from APP_KEY.
         'dni_hash_key' => env('DNI_HASH_KEY'),
 
@@ -67,6 +71,7 @@ return [
         'rate_limits' => [
             'login_per_minute' => 5,
             'password_reset_per_hour' => 3,
+            'password_reset_per_ip_per_hour' => 20,
             'invitations_per_hour' => 30,
         ],
 
@@ -108,5 +113,10 @@ return [
         'disk' => 'imports',
         'max_kb' => 5120,
         'max_rows' => 5000,
+        // B3: total size of an .xlsx/.xlsm once inflated (zip bomb guard), checked before reading.
+        'max_uncompressed_mb' => 50,
+        // E3: DNI/NIE control letter. Always enforced in production; can be relaxed elsewhere because the
+        // anonymised fixtures carry invalid letters (then it is only a warning). See tests/Fixtures/README.md.
+        'strict_dni' => (bool) env('DUAL_IMPORT_STRICT_DNI', true),
     ],
 ];

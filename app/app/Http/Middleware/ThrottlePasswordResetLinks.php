@@ -10,7 +10,8 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * SEC-07: password reset links are limited to 3 per hour per email+IP.
+ * SEC-07: password reset links are limited to 3 per hour per email+IP and, whatever the
+ * e-mail, to 20 per hour per IP (M1, ADR-0017: no mass probing of addresses).
  * Fortify registers the route itself, so the limit is applied here (web group).
  */
 class ThrottlePasswordResetLinks
@@ -21,16 +22,22 @@ class ThrottlePasswordResetLinks
             return $next($request);
         }
 
-        $key = 'password-reset:'.Str::transliterate(Str::lower((string) $request->input('email'))).'|'.$request->ip();
-        $max = (int) config('dual.security.rate_limits.password_reset_per_hour', 3);
+        $limits = [
+            'password-reset:'.Str::transliterate(Str::lower((string) $request->input('email'))).'|'.$request->ip() => (int) config('dual.security.rate_limits.password_reset_per_hour', 3),
+            'password-reset-ip:'.$request->ip() => (int) config('dual.security.rate_limits.password_reset_per_ip_per_hour', 20),
+        ];
 
-        if (RateLimiter::tooManyAttempts($key, $max)) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
-            ])->status(429);
+        foreach ($limits as $key => $max) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                throw ValidationException::withMessages([
+                    'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($key)]),
+                ])->status(429);
+            }
         }
 
-        RateLimiter::hit($key, 3600);
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::hit($key, 3600);
+        }
 
         return $next($request);
     }

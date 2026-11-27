@@ -2,12 +2,16 @@
 
 use App\Http\Middleware\EnsureTwoFactorForAdmins;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\IgnoreRememberMe;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottlePasswordResetLinks;
+use App\Http\Middleware\TrustConfiguredProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
@@ -23,12 +27,17 @@ return Application::configure(basePath: dirname(__DIR__))
         __DIR__.'/../app/Domain/*/Listeners',
     ])
     ->withMiddleware(function (Middleware $middleware): void {
+        // SEC-02 / M5: trustProxies from config('dual.security.trusted_proxies'), read per request.
+        $middleware->replace(TrustProxies::class, TrustConfiguredProxies::class);
+
         // SEC-16 on every response (including errors and /up).
         $middleware->append(SecurityHeaders::class);
 
         $middleware->web(append: [
             SetLocale::class,
             ThrottlePasswordResetLinks::class,
+            IgnoreRememberMe::class,       // A2: no "remember me" (SEC-03)
+            AuthenticateSession::class,    // B1: a password change ends the other sessions
         ]);
 
         $middleware->alias([

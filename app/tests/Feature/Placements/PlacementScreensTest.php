@@ -79,7 +79,7 @@ it('runs the whole flow: manual creation → tutor → complete file (event) →
         ->assertSee('Etxeberria, Ane')
         ->assertDontSee($foreign->student->last_name_1);
     $this->get(route('placements.show', $placement))->assertOk();
-    $this->get(route('placements.show', $foreign))->assertForbidden();
+    $this->get(route('placements.show', $foreign))->assertNotFound(); // B7
 });
 
 it('links an existing DNI from the form and does not ask for the names again', function () {

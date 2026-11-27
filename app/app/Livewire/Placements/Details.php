@@ -18,6 +18,8 @@ use Livewire\Component;
  * Datos tab (RF-EXP-02): student, company and placement data. Admin and own tutor edit;
  * the student only reads. Fields that came from the Excel carry a "dato importado" mark.
  * Modality only for the admin (§3); the student's email needs updateStudentEmail.
+ * Only the admin moves the file to another company (changeCompany); the company name and
+ * territory need Company::update, which a tutor only has if no other tutor uses it (ADR-0017).
  */
 class Details extends Component
 {
@@ -84,9 +86,23 @@ class Details extends Component
         $this->resetValidation();
     }
 
+    private function canChangeCompany(): bool
+    {
+        return $this->user()->can('changeCompany', $this->placement);
+    }
+
+    private function canUpdateCompany(): bool
+    {
+        $company = $this->canChangeCompany() && filled($this->file['company_id'] ?? null)
+            ? Company::query()->find((int) $this->file['company_id'])
+            : $this->placement->loadMissing('company')->company;
+
+        return $company !== null && $this->user()->can('update', $company);
+    }
+
     public function selectCompany(int $companyId): void
     {
-        $this->authorize('update', $this->placement);
+        $this->authorize('changeCompany', $this->placement);
         $company = Company::query()->findOrFail($companyId);
         $this->file['company_id'] = (string) $company->id;
         $this->company = ['name' => $company->name, 'territory' => $company->territory];
@@ -96,21 +112,24 @@ class Details extends Component
     /** @return array<string, mixed> */
     protected function rules(): array
     {
-        return [
+        $companyRules = $this->canUpdateCompany() ? [
+            'company.name' => ['required', 'string', 'max:255'],
+            'company.territory' => ['nullable', 'string', 'max:255'],
+        ] : [];
+
+        return $companyRules + [
             'student.first_name' => ['required', 'string', 'max:255'],
             'student.last_name_1' => ['required', 'string', 'max:255'],
             'student.last_name_2' => ['nullable', 'string', 'max:255'],
             'student.sex' => ['nullable', Rule::in(['M', 'H', 'X'])],
             'student.email' => ['nullable', 'email', 'max:255'],
-            'file.company_id' => ['required', 'integer', Rule::exists('companies', 'id')],
+            'file.company_id' => [$this->canChangeCompany() ? 'required' : 'nullable', 'integer', Rule::exists('companies', 'id')],
             'file.modality' => ['required', Rule::enum(Modality::class)],
             'file.contract_type' => ['nullable', Rule::enum(ContractType::class)],
             'file.starts_on' => ['required', 'date'],
             'file.ends_on' => ['required', 'date', 'after_or_equal:file.starts_on'],
             'file.withdrawn_on' => ['nullable', 'date'],
             'file.withdrawal_reason' => ['nullable', 'required_with:file.withdrawn_on', 'string', 'max:255'],
-            'company.name' => ['required', 'string', 'max:255'],
-            'company.territory' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -143,9 +162,13 @@ class Details extends Component
         if (! $this->user()->can('updateModality', $this->placement)) {
             unset($file['modality']);
         }
+        if (! $this->canChangeCompany()) {
+            unset($file['company_id']);
+        }
         $file['contract_type'] = filled($file['contract_type'] ?? null) ? $file['contract_type'] : null;
+        $company = $this->canUpdateCompany() ? $this->company : [];
 
-        $this->placement = $update($this->placement, $student, $file, $this->company);
+        $this->placement = $update($this->placement, $student, $file, $company);
         $this->editing = false;
 
         $this->dispatch('placement-updated');
@@ -162,7 +185,9 @@ class Details extends Component
             'canEdit' => $this->user()->can('update', $this->placement),
             'canModality' => $this->user()->can('updateModality', $this->placement),
             'canEmail' => $this->user()->can('updateStudentEmail', $this->placement),
-            'companyResults' => $this->editing ? $this->companyResults() : collect(),
+            'canChangeCompany' => $this->canChangeCompany(),
+            'canUpdateCompany' => $this->editing && $this->canUpdateCompany(),
+            'companyResults' => $this->editing && $this->canChangeCompany() ? $this->companyResults() : collect(),
         ]);
     }
 }

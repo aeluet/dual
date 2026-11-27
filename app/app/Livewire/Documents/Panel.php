@@ -27,10 +27,13 @@ use Livewire\WithFileUploads;
  * Admin, own tutor and own student see the list, the mandatory checklist and download every
  * version; only admin and own tutor upload and delete (DocumentPolicy). Download links go to
  * DocumentDownloadController (documents.download).
+ * B6: users who cannot upload (the student) cannot even start a temporary Livewire upload.
  */
 class Panel extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads {
+        _startUpload as private livewireStartUpload;
+    }
 
     #[Locked]
     public int $placementId;
@@ -47,6 +50,26 @@ class Panel extends Component
     {
         $this->authorize('viewAny', [Document::class, $placement]);
         $this->placementId = $placement->id;
+    }
+
+    /**
+     * B6: the signed temporary-upload URL is only handed out to users who may upload here.
+     *
+     * @param  string  $name
+     * @param  array<int, array<string, mixed>>  $fileInfo
+     * @param  bool  $isMultiple
+     */
+    public function _startUpload($name, $fileInfo, $isMultiple): void
+    {
+        $this->authorize('create', [Document::class, $this->placement()]);
+        $this->livewireStartUpload($name, $fileInfo, $isMultiple);
+    }
+
+    public function updatingUpload(mixed $value): void
+    {
+        if ($value !== null) {
+            $this->authorize('create', [Document::class, $this->placement()]);
+        }
     }
 
     /** @return array<string, mixed> */
