@@ -60,6 +60,10 @@ return [
         // SEC-09: TOTP 2FA is mandatory for admins. Can only be switched off in the local env.
         'admin_two_factor_required' => (bool) env('DUAL_ADMIN_2FA_REQUIRED', true),
 
+        // SEC-02 / M5: comma-separated IPs (or CIDR) of the reverse proxies whose X-Forwarded-*
+        // headers are trusted. Empty = none. "*" is refused outside local (EnsureRequiredKeys).
+        'trusted_proxies' => env('TRUSTED_PROXIES'),
+
         // Blind index key for DNI/NIE (ADR-12). Must differ from APP_KEY.
         'dni_hash_key' => env('DNI_HASH_KEY'),
 
