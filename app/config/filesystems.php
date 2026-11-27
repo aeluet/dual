@@ -33,9 +33,27 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false,
             'throw' => false,
             'report' => false,
+        ],
+
+        // Private disk for placement documents (RF-DOC-04, SEC-18). Never served directly.
+        'documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/documents'),
+            'serve' => false,
+            'throw' => true,
+            'visibility' => 'private',
+        ],
+
+        // Private disk for uploaded Excel files (spec §7, SEC-19).
+        'imports' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/imports'),
+            'serve' => false,
+            'throw' => true,
+            'visibility' => 'private',
         ],
 
         'public' => [

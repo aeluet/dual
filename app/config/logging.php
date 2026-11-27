@@ -52,6 +52,16 @@ return [
 
     'channels' => [
 
+        // SEC-21: security events. DNI and emails are masked by MaskPersonalData.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'days' => 90,
+            'tap' => [App\Support\Logging\MaskPersonalDataTap::class],
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

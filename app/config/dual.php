@@ -1,0 +1,104 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| DUAL application settings (spec §6.3, ADR-10)
+|--------------------------------------------------------------------------
+|
+| Fixed business rules for every cycle. Grading weights are NOT editable
+| from the application. Task deadlines are pending decision P-2 and are
+| configurable here.
+|
+*/
+
+return [
+
+    // Centre code that every imported row must carry (spec §7.1, COD_CENTRO).
+    'centre_code' => '013020',
+
+    'grading' => [
+        'outcomes_weight' => 70,       // % of the learning-outcome grade inside the company grade
+        'competencies_weight' => 30,   // % of the competencies average inside the company grade
+        'module_weight' => 25,         // % of the company grade in the module final grade (C-11 pending)
+        'decimals' => 1,               // truncated, never rounded
+    ],
+
+    'invitation_ttl_days' => 7,
+
+    'reminder_days_before' => 2,
+
+    // Retention: purge_after = academic year ends_on + N years (RF-RET-01, A-7).
+    'retention_years' => 2,
+
+    // Deadline rules used by TaskRules (E8). Pending decision P-2.
+    'tasks' => [
+        'instructor' => ['from' => 'start', 'days' => 7],
+        'documents' => ['from' => 'start', 'days' => -7],
+        'plan' => ['from' => 'start', 'days' => 15],
+        'follow_ups' => ['strategy' => 'evenly_spaced', 'count' => 3],
+        'evaluation' => ['from' => 'end', 'days' => -15],
+    ],
+
+    // Days before ends_on from which a placement is "evaluacion_pendiente" (spec §8.3).
+    'evaluation_pending_days' => 15,
+
+    /*
+    | Phase switches (ADR-10, A-3). Phase 1 ships with all of them off.
+    */
+    'features' => [
+        'planning' => (bool) env('DUAL_FEATURE_PLANNING', false),
+        'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', false),
+        'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', false),
+        'purge' => (bool) env('DUAL_FEATURE_PURGE', false),
+    ],
+
+    'security' => [
+        // C-13: Password::uncompromised() sends a 5-char SHA-1 prefix to HIBP. DPO must approve.
+        'password_uncompromised' => (bool) env('DUAL_PASSWORD_UNCOMPROMISED', false),
+        'password_min_length' => 12,
+
+        // SEC-09: TOTP 2FA is mandatory for admins. Can only be switched off in the local env.
+        'admin_two_factor_required' => (bool) env('DUAL_ADMIN_2FA_REQUIRED', true),
+
+        // Blind index key for DNI/NIE (ADR-12). Must differ from APP_KEY.
+        'dni_hash_key' => env('DNI_HASH_KEY'),
+
+        // SEC-07
+        'rate_limits' => [
+            'login_per_minute' => 5,
+            'password_reset_per_hour' => 3,
+            'invitations_per_hour' => 30,
+        ],
+
+        // ADR-04: see docs/adr/0004-csp-alpine.md
+        'csp' => [
+            'enabled' => (bool) env('DUAL_CSP_ENABLED', true),
+            'report_only' => (bool) env('DUAL_CSP_REPORT_ONLY', false),
+        ],
+    ],
+
+    // UX-03: warn the user this many minutes before the session expires.
+    'session_warning_minutes' => 5,
+
+    // UX-13: date and number formats per locale.
+    'formats' => [
+        'eu' => ['date' => 'Y/m/d', 'datetime' => 'Y/m/d H:i', 'decimal_separator' => ',', 'thousands_separator' => '.'],
+        'es' => ['date' => 'd/m/Y', 'datetime' => 'd/m/Y H:i', 'decimal_separator' => ',', 'thousands_separator' => '.'],
+    ],
+
+    'locales' => ['eu', 'es'],
+
+    // Documents (E8): private disk and upload limits (RF-DOC-03, SEC-17).
+    'documents' => [
+        'disk' => 'documents',
+        'max_kb' => 10240,
+        'mimes' => ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg', 'png'],
+    ],
+
+    // Imports (E2-E4): SEC-19.
+    'imports' => [
+        'disk' => 'imports',
+        'max_kb' => 5120,
+        'max_rows' => 5000,
+    ],
+];

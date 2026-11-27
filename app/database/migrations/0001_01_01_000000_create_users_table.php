@@ -16,7 +16,11 @@ return new class extends Migration
             $table->string('name');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            // Nullable: invited users (A-1) have no password until they accept the invitation.
+            $table->string('password')->nullable();
+            $table->boolean('active')->default(false);
+            $table->string('locale', 5)->default('eu');
+            $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
