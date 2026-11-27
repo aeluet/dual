@@ -1,0 +1,14 @@
+# ADR-0016 · Decisions taken while implementing the imports (E2–E4, S0-5)
+
+- **Status:** accepted · 2026-11-27
+- **Chunked reading (S0-5):** `SpreadsheetReader::rows()` loads 500-row chunks through a read filter and stops at the first empty chunk. Loading a 5 000 × 53 `.xlsm` in one go goes over 128 MB; chunked, it peaks at ~71 MB. Formulas are never evaluated (cached value), read-only data mode, the reader type is detected from the content. Figures in `tests/Fixtures/README.md`.
+- **DNI control letter:** the anonymised `.xlsm` fixture has invalid letters. `config('dual.imports.strict_dni')` (`DUAL_IMPORT_STRICT_DNI`, default `true`) turns the letter check into a warning; **it is ignored in production** (always strict). The format (8 digits / X-Y-Z + 7 digits + letter) is always checked.
+- **Preview rows:** `.xlsm` = one row per student; `.xls` = one row per student **and block** (all their periods), so that matching and replacement (RF-CAL-04) are per placement; IE = one row per module and per IE, plus generated "deactivate" rows (`row_no` > 1 000 000) for what disappeared.
+- **Calendar matching:** `students.match_name` + `companies.name_normalized` + cycle (alias), within the academic year read from the report header (`Ikasturtea: 2026`). A unique match is required; two file rows pointing at the same placement are both left pending. Manual matching offers the candidates, or every placement of the cycle and year (through `visibleTo`).
+- **Manual students (RF-IMP-07):** a DNI that belongs to a student with no imported placement is a *conflict* with resolutions *link* / *discard*. Linking updates the whitelisted fields of the existing student/placement and keeps `modality` and `source`.
+- **Whitelist (RF-IMP-06):** `ApplyPlacementsImport::PLACEMENT_FIELDS` / `STUDENT_FIELDS`. `placements.imported_fields` = `ApplyPlacementsImport::IMPORTED_FIELDS` (plain column names, incl. `dni`, `first_name`… of the student) for the RF-EXP-02 indicator.
+- **Withdrawals without `F_BAJA`:** `withdrawn_on` = date of the import (warning in the preview); kept on re-import.
+- **Uploaded file lifetime:** the file is deleted from the `imports` disk after applying or discarding (SEC-25); the rows (encrypted payload) stay for the history and the error CSV, and go with the retention purge.
+- **Apply:** the run moves `parsed → applying` atomically (`StartApply`) before the job is queued, so it cannot be applied twice; the whole apply is one transaction. Unresolved conflicts / pending matches are left out (said in the confirmation dialog).
+- **Catalogue notifications (C-12):** only changes made by a tutor (manual edit or IE import) are mailed to the other active tutors of the cycle and to the active admins, in each recipient's locale. Admin changes are not notified.
+- **Cycles:** never deleted (deactivated). New `CyclePolicy` (admin: create/update/aliases; tutor: view own).

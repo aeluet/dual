@@ -93,7 +93,7 @@ return [
         'title' => 'Aurrebista: :kind',
         'heading' => ':file fitxategiaren aurrebista',
         'back' => 'Itzuli',
-        'uploaded_by' => ':userek igoa, :date',
+        'uploaded_by' => 'Igotzailea: :user · :date',
         'applied_at' => 'Aplikatua: :date',
         'working' => [
             'uploaded' => 'Fitxategia ilaran dago. Aurrebista segundo gutxitan agertuko da.',

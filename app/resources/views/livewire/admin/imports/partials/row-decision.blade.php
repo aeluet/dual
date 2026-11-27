@@ -3,7 +3,7 @@
     use App\Domain\Imports\Enums\ImportRowAction;
     use App\Domain\Imports\Enums\ImportRowResolution;
     $allowed = \App\Domain\Imports\Actions\ResolveImportRow::allowed($row);
-    $label = $row->payload['display']['name'] ?? ($row->payload['data']['student_name'] ?? __('imports.preview.col.row').' '.$row->row_no);
+    $label = \App\Domain\Imports\Actions\ExportImportErrors::label($row->payload) ?: __('imports.preview.col.row').' '.$row->row_no;
     $needsAlias = $row->payload['flags']['needs_alias'] ?? null;
 @endphp
 <div class="flex flex-col gap-2 items-start">
