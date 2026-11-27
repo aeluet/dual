@@ -39,7 +39,11 @@ final class ZipContainer
         return $bytes !== null && $bytes > $maxBytes;
     }
 
-    /** Entry names of the zip (empty when not a zip). @return list<string> */
+    /**
+     * Entry names of the zip (empty when not a zip).
+     *
+     * @return list<string>
+     */
     public static function entries(string $path): array
     {
         $zip = self::open($path);
