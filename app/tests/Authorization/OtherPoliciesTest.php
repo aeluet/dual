@@ -52,6 +52,8 @@ it('catalogue: admin all cycles, tutor only own cycles, student none (RF-CAT-04)
 });
 
 it('follow-ups: own tutor only; closed ones must be reopened (RF-SEG-05)', function () {
+    // E8: a complete placement generates its own follow-ups; this test builds one by hand.
+    Illuminate\Support\Facades\Event::fake([App\Domain\Placements\Events\PlacementBecameComplete::class]);
     $tutor = User::factory()->tutor()->create();
     $admin = User::factory()->admin()->create();
     $placement = Placement::factory()->tutoredBy($tutor)->create();

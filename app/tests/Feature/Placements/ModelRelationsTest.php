@@ -22,6 +22,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Validator;
 
 it('wires every phase 1 relation (data model smoke test)', function () {
+    // E8: a complete placement generates its own tasks/follow-ups; this smoke test builds them by hand.
+    Illuminate\Support\Facades\Event::fake([App\Domain\Placements\Events\PlacementBecameComplete::class]);
     $tutor = User::factory()->tutor()->create();
     $placement = Placement::factory()->tutoredBy($tutor)->create();
     PlacementPeriod::factory()->create(['placement_id' => $placement->id]);
