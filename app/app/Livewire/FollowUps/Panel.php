@@ -102,6 +102,7 @@ class Panel extends Component
 
     public function cancel(): void
     {
+        $this->authorize('viewAny', [FollowUp::class, $this->placement()]);
         $this->editing = null;
         $this->resetValidation();
     }
