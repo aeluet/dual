@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  quality:
+    name: Lint, static analysis, tests and audits
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: dual_test
+          MYSQL_USER: dual
+          MYSQL_PASSWORD: dual
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: dual_test
+      DB_USERNAME: dual
+      DB_PASSWORD: dual
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_mysql, pdo_sqlite, zip, gd, bcmath
+          coverage: pcov
+          tools: composer:v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('app/composer.lock') }}
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          echo "DNI_HASH_KEY=base64:$(openssl rand -base64 32)" >> .env
+
+      - name: Install and build front end
+        run: |
+          npm ci
+          npm run build
+
+      - name: Pint
+        run: vendor/bin/pint --test
+
+      - name: Larastan (level 6)
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+      - name: Translation keys parity (eu ↔ es)
+        run: php artisan lang:check
+
+      - name: Pest (MySQL 8)
+        run: vendor/bin/pest --configuration=phpunit.mysql.xml
+
+      - name: Coverage of app/Domain ≥ 80 % (plan §11, SQLite in memory)
+        run: vendor/bin/pest --configuration=phpunit.domain.xml --coverage --min=80
+
+      - name: composer audit
+        run: composer audit
+
+      - name: npm audit
+        run: npm audit --audit-level=high

@@ -1,0 +1,112 @@
+# Conventions for the DUAL app (read before starting an epic)
+
+Several agents/developers work **in parallel worktrees** on E2–E10 and merge into `main`.
+These rules exist so that merges do not conflict. Source of truth: `../spec.md` > `../plan.md` > this file.
+
+## 1. Running the app and the tests
+
+```bash
+cd app
+composer install && npm ci
+cp .env.example .env && php artisan key:generate   # then set DNI_HASH_KEY (php -r "echo 'base64:'.base64_encode(random_bytes(32));")
+# local DB: Docker container dual-mysql on 127.0.0.1:3307 (db dual / user dual / pass dual)
+php artisan migrate:fresh --seed        # roles, current academic year, WAG + DevSeeder (local)
+npm run build                           # or npm run dev
+php artisan serve                       # http://127.0.0.1:8000  (queue: php artisan queue:work)
+
+composer test        # Pest on SQLite :memory: — safe to run in parallel worktrees
+composer test:mysql  # same suite on MySQL (DB dual_test on the container) — run before merging
+composer lint        # Pint --test + Larastan level 6 (must be clean, no baseline)
+composer lang:check  # eu ↔ es key parity
+composer format      # Pint (fix)
+```
+
+Test credentials (local, `DevSeeder`): see `README.md`.
+
+## 2. Where things go
+
+| What | Where | Notes |
+|---|---|---|
+| Models | `app/Domain/<Context>/Models` | explicit `$fillable` (arch test), casts in `casts()`, PHPDoc `@property` for Larastan |
+| Business logic | `app/Domain/<Context>/Actions/*` | `final` invokable class, constructor injection, no HTTP/Livewire imports (arch test) |
+| Enums | `app/Domain/<Context>/Enums` | string-backed, `use HasTranslatedLabel; const LANG = '<file>.<group>';` ; status-like enums implement `App\Support\Ui\Chippable` |
+| Domain events | `app/Domain/<Context>/Events` | after-commit (`ShouldDispatchAfterCommit`) when fired inside transactions |
+| Listeners | `app/Domain/<Context>/Listeners` | **auto-discovered** by Laravel (type-hinted `handle(Event $e)`): do not edit a provider to register them |
+| Jobs | `app/Domain/<Context>/Jobs` | `ShouldBeEncrypted` when they carry personal data (SEC-20) |
+| Console commands | `app/Console/Commands` (auto-discovered); schedule in `routes/console.php` — **append your line at the end** | prefix `dual:` |
+| Livewire screens | `app/Livewire/{Admin,Tutor,Student,Shared}/<Feature>/*` + views in `resources/views/livewire/...` | full-page: `#[Layout('components.layouts.app')]` |
+| Policies | `app/Policies/<Model>Policy.php` | registered with `Gate::policy` in `AppServiceProvider::registerPolicies()` (E1 already registered Placement, Student, Document, Module, LearningOutcome, FollowUp, ImportRun, User). New policy = one new line there. |
+| Migrations | `database/migrations` | M1–M5 exist. New ones: timestamp prefix `2026_12_<epic>…`, never edit an existing migration after merge |
+| Factories | `database/factories/<Model>Factory.php` | resolved automatically for `App\Domain\*` models |
+| Tests | `tests/{Unit,Feature,Authorization,Arch}/<Context>/` | one file per feature; fixtures in `tests/Fixtures/` |
+
+## 3. Routes — one file per epic
+
+`routes/web.php` mounts the areas inside `auth + active + two-factor.admin`:
+
+| File | URL prefix | Name prefix | Middleware |
+|---|---|---|---|
+| `routes/admin.php` → `routes/admin/*.php` | `/admin` | `admin.` | `role:admin` |
+| `routes/tutor.php` → `routes/tutor/*.php` | `/tutor` | `tutor.` | `role:tutor` |
+| `routes/student.php` → `routes/student/*.php` | `/student` | `student.` | `role:student` |
+| `routes/shared.php` → `routes/shared/*.php` | none | none | Policies only (multi-role screens, e.g. the placement file, document download) |
+
+**Never edit `web.php` or the area files**: create `routes/<area>/<epic>.php` (e.g. `routes/admin/imports.php`, `routes/shared/placements.php`). Use full route names like `admin.imports.placements.create`. Public routes (only login/password/invitations) are already there.
+
+## 4. Navigation menu — one file per epic
+
+Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, `label` lang key, `icon`, `roles`, `order`, `active` pattern, optional `feature` / `can`). See `config/navigation/core.php` for the contract and order ranges. The layout (`components/layouts/app.blade.php`) is never touched. Icons available: see `resources/views/components/icon.blade.php` (add new `@case`s at the end if needed).
+
+## 5. Translations — one file per domain
+
+- All UI text through `__('file.key')`; default locale `eu`, also `es`. Every key in **both** `lang/eu/` and `lang/es/` (CI: `composer lang:check`).
+- Files owned by each epic (create them; do not put your keys in someone else's file):
+  - shared vocab already created by E1: `ui`, `nav`, `auth`, `identity`, `legal`, `home`, `placements` (statuses, modalities, missing, tabs), `catalog` (levels, alias sources), `imports` (kinds, row actions/statuses), `documents` (types), `tasks` (types, statuses, state), `follow_ups` (types, statuses), `validation`.
+  - E2 → `catalog.php` (add top-level groups, e.g. `'cycles' => [...]`, `'outcomes' => [...]`); E3 → `import_placements.php`; E4 → `import_calendar.php`; E5 → `placement_file.php` + `students.php`; E6 → `tutors.php`; E7 → `invitations.php`; E8 → `documents.php`/`tasks.php` (append new top-level groups at the end); E9 → `follow_ups.php` (append); E10 → `dashboard.php`.
+  - Menu labels: add them to your own file (`'nav' => [...]` group), not to `nav.php`.
+- Catalogue texts (modules, IE) are Basque only: render them with `lang="eu"` (`Column::lang('eu')` in tables).
+- Dates/decimals: `format_date()`, `format_datetime()`, `format_decimal()`, `Format::tenths()` (grades in integer tenths).
+
+## 6. Authorisation (RF-ROL-01/02, SEC-10)
+
+- **Placements are only queried through `Placement::visibleTo($user)`** outside `app/Domain` (arch test forbids `Placement::query()/where()/find()…` in `app/Livewire` and `app/Http`).
+- Every Livewire method that reads or writes calls `$this->authorize(...)`; public props holding ids use `#[Locked]`.
+- Current tutor = `placements.tutor_id` (ADR-08). Helpers: `$placement->isTutoredBy($user)`, `$placement->belongsToStudentUser($user)`, `$user->isAdmin()/isTutor()/isStudent()`.
+- Abilities already defined (use them, extend the policy if needed): Placement `viewAny, view, create, update, updateModality, assignTutor, manageInstructor, updateStudentEmail, sendInvitation, viewTutoring, manageTutoring, viewPlan, generateReport, viewHistory, delete(false)`; Document `viewAny(placement), view, download, create(placement), delete`; Module/LearningOutcome `viewAny, view, create, update, import(cycle)`; FollowUp `viewAny(placement), view, create(placement), update, close, reopen`; ImportRun `viewAny, view, create(kind), apply, discard`; User `viewAny, create, update, invite`; Gate `viewAdminDashboard`.
+- **Authorisation tests = datasets** `[role, ability, own?, allowed]`, see `tests/Authorization/PlacementPolicyTest.php` (helpers `actor($role)` and `placementFor($user, $role, $own)` are defined there; copy the pattern into your own file, e.g. `tests/Authorization/DocumentDownloadTest.php`, and also hit the HTTP route/Livewire component: 200 vs 403). One row per cell of spec §3 you touch.
+
+## 7. Extension points (contracts other epics rely on)
+
+| Point | Class / name | Used by |
+|---|---|---|
+| Generic invitation | `App\Domain\Identity\Actions\InviteUser($invitee, $sender, ?Placement, 'staff'|'student'): IssuedInvitation`; throws `TooManyInvitations` (30/h/sender) | E7 student access (create the inactive `User` with role `student` first, link `students.user_id`) |
+| Accept / revoke | `AcceptInvitation`, `RevokeInvitations($user)` (call on resend/email change, RF-AUT-06); event `Identity\Events\InvitationAccepted` | E7 (listener updates `placements.invitation_status` → `InvitationStatus::Active`) |
+| Staff | `CreateStaffUser`, `SyncRoles` (only place where roles change, logged) | — |
+| Completeness | `Placements\Actions\IsComplete` (`__invoke`, `missing()` → keys in `placements.missing.*`); `SyncCompleteness` runs automatically from the observers | E5, E7 ("Falta tutor") |
+| Event | `Placements\Events\PlacementBecameComplete` (after commit, may fire again after incomplete→complete: be idempotent) | E8 `TaskGenerator` listener |
+| Status | `Placements\Actions\ComputeStatus` (`__invoke(StatusFacts, today)`, `forPlacement()`); applied on every save by `PlacementObserver` | E5 `dual:refresh-statuses`, E11/E13 extend `StatusFacts` |
+| Retention | `Placements\Actions\ComputePurgeAfter` (applied on save) | E15 |
+| Normalisers | `Domain\Shared\Normalizers\{Dni, Cif, PersonName, CompanyName, CycleName, Text}`; rules `Domain\Shared\Rules\{ValidDni, ValidCif}` | E2–E5 |
+| DNI look-up | `Student::findByDni()`, `Student::query()->whereDni()`; `DniHasher` | E3, E5 |
+| Cycle alias | `CycleAlias::resolve($rawName)` (normalises), `CycleName::codeFromIeFileName()` | E2, E3, E4 |
+| Calendar match keys | `students.match_name` (= `PersonName::matchKey(l1, l2, first)`), `companies.name_normalized` | E4 |
+| Security log | `App\Support\Logging\SecurityLog::event('snake_case_event', [...ids only])` (masks DNI/emails) | all |
+| Masking for UX-04 | `MaskPersonalData::email()` → `a•••@example.com` | E7 |
+| Files | disks `documents`, `imports` (private) ; limits in `config('dual.documents')`, `config('dual.imports')` | E2–E4, E8 |
+| Config | `config('dual.*')`: grading, tasks, invitation_ttl_days, reminder_days_before, retention_years, features, security, formats | all |
+
+## 8. UI components
+
+- `App\Livewire\Shared\DataTable` (abstract): implement `authorizeAccess()`, `query()` (scoped + eager loaded), `columns()` (list of `Column::make(key, label)->sortable(?dbColumn)->value(fn)->view('partials.table.status-chip', fn)->rowHeader()->lang('eu')`), `caption()`, optional `emptyMessage()`, `defaultSort()`. Sorting is whitelisted; pagination is server-side; mobile renders cards. Example: `app/Livewire/Admin/Users/StaffTable.php`.
+- `<x-confirm-dialog id title confirm-label confirm-action danger>` + opener `data-dialog-open="id"`; from PHP `$this->dispatch('dialog-open', id: '…')`. The body must say what happens and to whom (UX-04).
+- `<x-tabs id :tabs active label>` + `<x-tabs.panel tabs name :active>`.
+- `<x-status-chip :status="$chippable"/>` or `variant/icon/label` (variants: bad, warn, good, navy, muted). Never colour alone.
+- `<x-form.input name label type hint required …wire:model>`, `<x-form.error-summary/>`, `<x-icon name>`.
+- Status messages: `$this->dispatch('announce', message: __('…'), level: 'success'|'error'|'info')` (aria-live). Flash for redirects: `->with('status', 'lang.key')`.
+- **CSP (ADR-0004): no arrow functions / template literals / globals in Alpine expressions, no `<script>` in views, no inline `style=""`, no `{!! !!}` (arch test).** Logic goes to `resources/js/components/*.js` (`Alpine.data`).
+
+## 9. Git
+
+- Small conventional commits (`feat(e3): …`, `fix:`, `test:`, `docs:`). Never commit `.env`. Never `git push` from agents.
+- Before merging: `composer lint && composer lang:check && composer test:mysql && npm run build`.
+- Conflicts are expected only in `composer.lock`/`package-lock.json` (avoid adding packages; if needed, coordinate) and in `AppServiceProvider::registerPolicies()` (one line each).

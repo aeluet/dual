@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Listeners live next to their domain (docs/CONVENTIONS.md §2) and are auto-discovered.
+    ->withEvents(discover: [
+        __DIR__.'/../app/Listeners',
+        __DIR__.'/../app/Domain/*/Listeners',
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         // SEC-16 on every response (including errors and /up).
         $middleware->append(SecurityHeaders::class);

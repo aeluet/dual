@@ -17,7 +17,7 @@ class ModuleFactory extends Factory
     {
         return [
             'cycle_id' => Cycle::factory(),
-            'number' => fake()->unique()->numberBetween(1, 100000),
+            'number' => fake()->unique()->numberBetween(1, 60000),
             'name' => strtoupper(fake()->words(4, true)),
             'active' => true,
         ];

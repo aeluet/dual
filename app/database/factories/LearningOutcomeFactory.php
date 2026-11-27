@@ -17,7 +17,7 @@ class LearningOutcomeFactory extends Factory
     {
         return [
             'module_id' => Module::factory(),
-            'number' => fake()->unique()->numberBetween(1, 100000),
+            'number' => fake()->unique()->numberBetween(1, 60000),
             'text_eu' => fake()->sentence(12),
             'active' => true,
         ];

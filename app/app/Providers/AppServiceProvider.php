@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -47,6 +48,11 @@ class AppServiceProvider extends ServiceProvider
         // SEC-01: fail fast on missing secrets (HTTP only, so artisan key:generate still works).
         if (! $this->app->runningInConsole()) {
             EnsureRequiredKeys::check();
+        }
+
+        // SEC-02: HTTPS everywhere in production.
+        if ($this->app->isProduction()) {
+            URL::forceScheme('https');
         }
 
         // RNF-06: no lazy loading outside production.
