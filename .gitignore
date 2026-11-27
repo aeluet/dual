@@ -6,3 +6,4 @@
 /Prompt-a Aplikazioa.md
 .DS_Store
 .claude/settings.local.json
+/.claude/
