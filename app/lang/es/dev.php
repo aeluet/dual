@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'spike' => [
+        'title' => 'Prueba CSP (S0-3)',
+        'intro' => 'Livewire 3 + Alpine con la CSP estricta (sin unsafe-eval).',
+        'form' => 'Formulario',
+        'modal' => 'Ventana modal',
+        'modal_body' => 'Confirma esta acción.',
+        'open' => 'Abrir',
+        'saved' => 'Se ha guardado :name.',
+        'saved_count' => 'Guardados: :count',
+        'visible' => 'Visible',
+    ],
+    'styleguide' => [
+        'eyebrow' => 'Sistema de diseño',
+        'title' => 'Guía de estilo',
+        'colours' => 'Colores',
+        'buttons' => 'Botones',
+        'fields' => 'Campos',
+        'hint' => 'Texto de ayuda',
+        'select' => 'Elige el ciclo',
+        'focus' => 'Foco',
+        'focus_intro' => 'Usa la tecla Tab: el anillo de foco es de 2 px.',
+        'link' => 'Enlace',
+        'checkbox' => 'Casilla',
+        'typography' => 'Tipografía',
+        'tabs_label' => 'Pestañas de ejemplo',
+        'tab_one' => 'Primera pestaña',
+        'tab_two' => 'Segunda pestaña',
+        'task_overdue' => 'Vencida',
+        'task_due_soon' => 'Vence en ≤ 2 días',
+        'task_this_week' => 'Esta semana',
+        'task_with_margin' => 'Con margen',
+        'task_done' => 'Hecha',
+    ],
+];

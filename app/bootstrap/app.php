@@ -1,8 +1,15 @@
 <?php
 
+use App\Http\Middleware\EnsureTwoFactorForAdmins;
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\ThrottlePasswordResetLinks;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,8 +18,25 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // SEC-16 on every response (including errors and /up).
+        $middleware->append(SecurityHeaders::class);
+
+        $middleware->web(append: [
+            SetLocale::class,
+            ThrottlePasswordResetLinks::class,
+        ]);
+
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'active' => EnsureUserIsActive::class,
+            'two-factor.admin' => EnsureTwoFactorForAdmins::class,
+        ]);
+
+        $middleware->redirectGuestsTo('/login');
+        $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Never put request input (passwords, DNI) in logs.
+        $exceptions->dontFlash(['password', 'password_confirmation', 'current_password', 'dni', 'token']);
     })->create();

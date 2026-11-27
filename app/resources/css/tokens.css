@@ -1,0 +1,39 @@
+/*
+ * Miguel Altuna brand tokens (spec §11). Tokens marked "a11y" are accessibility
+ * adjustments pending approval by the image manager (C-1, C-2, C-3).
+ * Contrast values are against white (#FFFFFF).
+ */
+@theme {
+    /* Colour */
+    --color-brand-navy: #193C6A;       /* 11.08:1 primary: header, primary buttons, headings */
+    --color-brand-cyan: #3DB3E5;       /* decorative only on white (2.39:1) or text on navy (4.63:1) */
+    --color-brand-cyan-text: #1A75A0;  /* a11y (C-1): cyan for text/links on white, 5.13:1 */
+    --color-ink: #1B2A3D;              /* 14.53:1 body text */
+    --color-muted: #5B6B80;            /* 5.44:1 secondary text */
+    --color-light: #EEF6FB;            /* panels, card backgrounds */
+    --color-line: #D3E2EE;             /* decorative borders only (1.32:1) */
+    --color-bad: #C94A46;              /* error / overdue, 4.61:1 */
+    --color-bad-bg: #FBECEB;
+    --color-good: #2E9E6B;             /* done / ok: icons and backgrounds only (3.38:1) */
+    --color-good-bg: #E8F5EF;
+    --color-good-text: #237A52;        /* a11y (C-2): "done" text, 5.28:1 */
+    --color-warn: #A35F00;             /* a11y (C-3): "due in <= 2 days", 5.01:1 */
+    --color-warn-bg: #FDF3E6;
+    --color-field-border: #5B6B80;     /* form field borders (>= 3:1) */
+    --color-white: #FFFFFF;
+
+    /* Typography (C-4): Calibri where installed, Carlito (OFL, self-hosted) otherwise */
+    --font-sans: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+    --font-mono: Consolas, 'Liberation Mono', Menlo, monospace;
+    --text-ui: 0.875rem;               /* 14px minimum for UI text */
+    --text-body: 1rem;                 /* 16px body */
+
+    /* Focus ring: 2px, >= 3:1 (spec §10.2) */
+    --focus-ring-width: 2px;
+    --focus-ring-color: #193C6A;
+    --focus-ring-offset: 2px;
+
+    /* Targets: >= 24px (SC 2.5.8), 44px on touch */
+    --spacing-target: 2.75rem;
+    --spacing-target-min: 1.5rem;
+}

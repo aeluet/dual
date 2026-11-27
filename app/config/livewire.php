@@ -114,7 +114,7 @@ return [
     |
     */
 
-    'inject_assets' => true,
+    'inject_assets' => false, // bundled via resources/js/app.js (ADR-04)
 
     /*
     |---------------------------------------------------------------------------

@@ -1,11 +1,189 @@
 @import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../../app/**/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* [x-cloak] must be hidden before Alpine starts (no inline styles under the CSP). */
+[x-cloak] {
+    display: none !important;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        background: var(--color-white);
+    }
+
+    body {
+        font-size: var(--text-body);
+        line-height: 1.5;
+    }
+
+    h1, h2, h3 {
+        color: var(--color-brand-navy);
+        font-weight: 700;
+        text-align: left;
+    }
+
+    a {
+        color: var(--color-brand-cyan-text);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    :focus-visible {
+        outline: var(--focus-ring-width) solid var(--focus-ring-color);
+        outline-offset: var(--focus-ring-offset);
+    }
+
+    /* Fixed header must never hide the focused element (SC 2.4.11). */
+    html {
+        scroll-padding-top: 5rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
+
+@layer components {
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: var(--spacing-target);
+        min-width: var(--spacing-target-min);
+        padding: 0.5rem 1rem;
+        border-radius: 0.375rem;
+        border: 2px solid transparent;
+        font-weight: 700;
+        font-size: var(--text-body);
+        text-decoration: none;
+        cursor: pointer;
+    }
+    .btn[disabled], .btn[aria-disabled='true'] {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    .btn-primary {
+        background: var(--color-brand-navy);
+        color: var(--color-white);
+    }
+    .btn-primary:hover {
+        background: #10294A;
+    }
+    .btn-secondary {
+        background: var(--color-white);
+        color: var(--color-brand-navy);
+        border-color: var(--color-brand-navy);
+    }
+    .btn-secondary:hover {
+        background: var(--color-light);
+    }
+    .btn-danger {
+        background: var(--color-bad);
+        color: var(--color-white);
+    }
+    .btn-link {
+        background: transparent;
+        color: var(--color-brand-cyan-text);
+        text-decoration: underline;
+        padding-inline: 0.25rem;
+    }
+
+    .field-label {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .field-hint {
+        display: block;
+        color: var(--color-muted);
+        font-size: var(--text-ui);
+        margin-bottom: 0.25rem;
+    }
+    .field-input {
+        display: block;
+        width: 100%;
+        min-height: var(--spacing-target);
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--color-field-border);
+        border-radius: 0.375rem;
+        background: var(--color-white);
+        color: var(--color-ink);
+        font-size: var(--text-body);
+    }
+    .field-input[aria-invalid='true'] {
+        border: 2px solid var(--color-bad);
+    }
+    .field-error {
+        display: flex;
+        gap: 0.25rem;
+        color: var(--color-bad);
+        font-size: var(--text-ui);
+        margin-top: 0.25rem;
+        font-weight: 700;
+    }
+
+    .card {
+        background: var(--color-light);
+        border-radius: 0.5rem;
+        padding: 1.25rem;
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: var(--text-ui);
+        font-weight: 700;
+        color: var(--color-brand-cyan-text);
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.125rem 0.6rem;
+        border-radius: 999px;
+        font-size: var(--text-ui);
+        font-weight: 700;
+        border: 1px solid currentColor;
+        white-space: nowrap;
+    }
+    .chip-bad { color: var(--color-bad); background: var(--color-bad-bg); }
+    .chip-warn { color: var(--color-warn); background: var(--color-warn-bg); }
+    .chip-good { color: var(--color-good-text); background: var(--color-good-bg); }
+    .chip-navy { color: var(--color-brand-navy); background: var(--color-light); }
+    .chip-muted { color: var(--color-muted); background: var(--color-white); }
+
+    .alert {
+        border-left: 4px solid var(--color-brand-navy);
+        background: var(--color-light);
+        padding: 0.75rem 1rem;
+        border-radius: 0.25rem;
+    }
+    .alert-error { border-color: var(--color-bad); background: var(--color-bad-bg); }
+    .alert-success { border-color: var(--color-good); background: var(--color-good-bg); }
+
+    dialog.modal {
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0;
+        max-width: min(32rem, calc(100vw - 2rem));
+        width: 100%;
+        color: var(--color-ink);
+    }
+    dialog.modal::backdrop {
+        background: rgb(27 42 61 / 0.55);
+    }
 }

@@ -1,0 +1,29 @@
+/* Carlito (SIL OFL 1.1, see resources/fonts/carlito/OFL.txt), self-hosted for font-src 'self' (C-4). */
+@font-face {
+    font-family: 'Carlito';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/carlito/Carlito-Regular.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Carlito';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/carlito/Carlito-Italic.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Carlito';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/carlito/Carlito-Bold.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Carlito';
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/carlito/Carlito-BoldItalic.woff2') format('woff2');
+}
