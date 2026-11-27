@@ -67,6 +67,7 @@ return [
         'rate_limits' => [
             'login_per_minute' => 5,
             'password_reset_per_hour' => 3,
+            'password_reset_per_ip_per_hour' => 20,
             'invitations_per_hour' => 30,
         ],
 
