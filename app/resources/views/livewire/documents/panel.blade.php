@@ -83,7 +83,7 @@
                 </label>
                 <span id="doc-file-{{ $placementId }}-hint" class="field-hint">{{ __('documents.panel.file_hint', ['max' => $maxMb]) }}</span>
                 <input id="doc-file-{{ $placementId }}" type="file" wire:model="upload" accept="{{ $accept }}" class="field-input"
-                       required aria-required="true"
+                       aria-required="true"
                        aria-describedby="doc-file-{{ $placementId }}-hint @if ($fileError) doc-file-{{ $placementId }}-error @endif"
                        @if ($fileError) aria-invalid="true" @endif>
                 @if ($fileError)
