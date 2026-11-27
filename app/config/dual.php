@@ -21,6 +21,9 @@ return [
         'competencies_weight' => 30,   // % of the competencies average inside the company grade
         'module_weight' => 25,         // % of the company grade in the module final grade (C-11 pending)
         'decimals' => 1,               // truncated, never rounded
+        // C-11 (pending, default = spec §8.4): 'truncate' (1,95 → 1,9) | 'two_decimals' (1,95).
+        // The ONLY switch: GradingRules reads it, GradeCalculator::contribution() applies it.
+        'contribution_mode' => env('DUAL_GRADING_CONTRIBUTION_MODE', 'truncate'),
     ],
 
     'invitation_ttl_days' => 7,
