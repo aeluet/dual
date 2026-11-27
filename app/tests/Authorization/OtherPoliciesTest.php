@@ -8,8 +8,10 @@ use App\Domain\FollowUps\Enums\FollowUpStatus;
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\Imports\Enums\ImportKind;
 use App\Domain\Imports\Models\ImportRun;
+use App\Domain\Placements\Events\PlacementBecameComplete;
 use App\Domain\Placements\Models\Placement;
 use App\Models\User;
+use Illuminate\Support\Facades\Event;
 
 it('documents: view admin/own tutor/own student; upload+delete admin/own tutor (RF-DOC-02)', function () {
     $tutor = User::factory()->tutor()->create();
@@ -53,7 +55,7 @@ it('catalogue: admin all cycles, tutor only own cycles, student none (RF-CAT-04)
 
 it('follow-ups: own tutor only; closed ones must be reopened (RF-SEG-05)', function () {
     // E8: a complete placement generates its own follow-ups; this test builds one by hand.
-    Illuminate\Support\Facades\Event::fake([App\Domain\Placements\Events\PlacementBecameComplete::class]);
+    Event::fake([PlacementBecameComplete::class]);
     $tutor = User::factory()->tutor()->create();
     $admin = User::factory()->admin()->create();
     $placement = Placement::factory()->tutoredBy($tutor)->create();

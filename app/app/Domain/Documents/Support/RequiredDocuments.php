@@ -21,7 +21,7 @@ final class RequiredDocuments
         /** @var list<string> $configured */
         $configured = (array) config('dual.documents.required', self::DEFAULT);
 
-        return array_values(array_map(fn (string $type): DocumentType => DocumentType::from($type), $configured));
+        return array_map(fn (string $type): DocumentType => DocumentType::from($type), $configured);
     }
 
     /**

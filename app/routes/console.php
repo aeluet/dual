@@ -2,7 +2,12 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// E7/E8 (spec §6.4)
+Schedule::command('dual:task-reminders')->dailyAt('07:00')->onOneServer()->withoutOverlapping();
+Schedule::command('dual:expire-invitations')->dailyAt('05:30')->onOneServer();
