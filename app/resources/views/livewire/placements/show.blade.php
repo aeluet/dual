@@ -31,8 +31,7 @@
 
         @isset($tabs['follow_ups'])
             <x-tabs.panel tabs="placement" name="follow_ups">
-                {{-- E9 builds the follow-ups here. --}}
-                <div class="card" role="status"><p>{{ __('placement_file.empty.follow_ups') }}</p></div>
+                <livewire:follow-ups.panel :placement="$placement" />
             </x-tabs.panel>
         @endisset
 

@@ -2,8 +2,11 @@
 
 namespace App\Domain\FollowUps\Models;
 
+use App\Domain\FollowUps\Enums\FollowUpAttendee;
 use App\Domain\FollowUps\Enums\FollowUpStatus;
 use App\Domain\FollowUps\Enums\FollowUpType;
+use App\Domain\FollowUps\Exceptions\FollowUpIsClosed;
+use App\Domain\FollowUps\Exceptions\InvalidFollowUpSequence;
 use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Tasks\Models\Task;
@@ -66,6 +69,51 @@ class FollowUp extends Model
             'closed_at' => 'immutable_datetime',
             'extra' => 'array',
         ];
+    }
+
+    /** Content written by the tutor: frozen while the follow-up is closed (RF-SEG-05). */
+    public const CONTENT = [
+        'held_on', 'type', 'attendees', 'observations', 'incidents', 'agreements',
+        'has_incident', 'instructor_id', 'extra',
+    ];
+
+    /**
+     * Invariants enforced whoever saves the model (E9 acceptance):
+     *  - exactly 3 follow-ups per placement: sequence 1..3 (plus UNIQUE(placement_id, sequence));
+     *  - a closed follow-up is not edited without reopening it first.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (FollowUp $followUp): void {
+            if ($followUp->sequence < 1 || $followUp->sequence > self::COUNT) {
+                throw InvalidFollowUpSequence::make($followUp->sequence);
+            }
+
+            if ($followUp->exists
+                && $followUp->getOriginal('status') === FollowUpStatus::Closed
+                && $followUp->status === FollowUpStatus::Closed
+                && $followUp->isDirty(self::CONTENT)) {
+                throw FollowUpIsClosed::make($followUp->sequence);
+            }
+        });
+    }
+
+    /** @return list<string> translated attendees, in the enum order */
+    public function attendeeLabels(): array
+    {
+        $labels = [];
+        foreach (FollowUpAttendee::cases() as $attendee) {
+            if (in_array($attendee->value, $this->attendees ?? [], true)) {
+                $labels[] = $attendee->label();
+            }
+        }
+
+        return $labels;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->status === FollowUpStatus::Closed;
     }
 
     public function getActivitylogOptions(): LogOptions

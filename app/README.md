@@ -34,6 +34,7 @@ Developer pages (local only): `/dev/styleguide`, `/dev/csp-spike` (logged in).
 | `composer lint` | Pint `--test` + Larastan level 6 |
 | `composer lang:check` | eu ↔ es translation key parity |
 | `npm run build` | Vite build (Tailwind 4 + Livewire/Alpine CSP bundle) |
+| `npm run e2e` | Playwright + axe on every role's screens, throw-away SQLite DB (ADR-0014). First time: `npx playwright install chromium`, or `E2E_CHANNEL=chrome npm run e2e` to use the installed Chrome |
 
 ## Production notes
 

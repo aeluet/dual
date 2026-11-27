@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Start page. E10 replaces the view with the role dashboards.
+ * Start page (E10): one dashboard block per role of the user (RF-DSH-01..03), see views/home.blade.php.
  */
 class HomeController extends Controller
 {

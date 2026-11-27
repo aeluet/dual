@@ -100,6 +100,14 @@ return [
         'mimes' => ['pdf', 'docx', 'xlsx', 'jpg', 'jpeg', 'png'],
     ],
 
+    // Follow-ups (E9). P-1: the detailed content of each follow-up is pending. Extra free-text
+    // fields are stored in follow_ups.extra (json) without a migration: list their keys here
+    // per sequence (1, 2, 3) and add the labels in lang/{eu,es}/follow_ups.php under 'extra'.
+    'follow_ups' => [
+        'extra_fields' => [1 => [], 2 => [], 3 => []],
+        'text_max' => 5000,
+    ],
+
     // Imports (E2-E4): SEC-19.
     'imports' => [
         'disk' => 'imports',

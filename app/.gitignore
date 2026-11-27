@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+/database/e2e.sqlite
+/e2e/.auth
+/playwright-report
+/test-results

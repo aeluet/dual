@@ -14,6 +14,14 @@ it('keeps the E7/E8 views CSP-safe (ADR-0004)', function () {
         'tasks/partials/next-task.blade.php',
         'dev/placement-widgets.blade.php',
         'invitations/accept.blade.php',
+        // E9 / E10
+        'livewire/follow-ups/panel.blade.php',
+        'components/form/textarea.blade.php',
+        'home.blade.php',
+        'errors/minimal.blade.php',
+        'livewire/dashboard/tutor-home.blade.php',
+        'livewire/dashboard/student-home.blade.php',
+        'livewire/dashboard/admin-home.blade.php',
     ];
 
     foreach ($views as $view) {

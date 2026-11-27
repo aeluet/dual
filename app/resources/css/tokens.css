@@ -12,12 +12,12 @@
     --color-muted: #5B6B80;            /* 5.44:1 secondary text */
     --color-light: #EEF6FB;            /* panels, card backgrounds */
     --color-line: #D3E2EE;             /* decorative borders only (1.32:1) */
-    --color-bad: #C94A46;              /* error / overdue, 4.61:1 */
+    --color-bad: #B03A36;              /* a11y (E10 axe): error / overdue, 5.99:1 on white, 5.22:1 on bad-bg (was #C94A46: 4.02:1 on bad-bg) */
     --color-bad-bg: #FBECEB;
     --color-good: #2E9E6B;             /* done / ok: icons and backgrounds only (3.38:1) */
     --color-good-bg: #E8F5EF;
     --color-good-text: #237A52;        /* a11y (C-2): "done" text, 5.28:1 */
-    --color-warn: #A35F00;             /* a11y (C-3): "due in <= 2 days", 5.01:1 */
+    --color-warn: #965700;             /* a11y (C-3, E10 axe): "due in <= 2 days", 5.74:1 on white, 5.23:1 on warn-bg (was #A35F00: 4.47:1) */
     --color-warn-bg: #FDF3E6;
     --color-field-border: #5B6B80;     /* form field borders (>= 3:1) */
     --color-white: #FFFFFF;
