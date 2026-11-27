@@ -2,12 +2,14 @@
 
 use App\Http\Middleware\EnsureTwoFactorForAdmins;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\IgnoreRememberMe;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\ThrottlePasswordResetLinks;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Session\Middleware\AuthenticateSession;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 
@@ -29,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             SetLocale::class,
             ThrottlePasswordResetLinks::class,
+            IgnoreRememberMe::class,       // A2: no "remember me" (SEC-03)
+            AuthenticateSession::class,    // B1: a password change ends the other sessions
         ]);
 
         $middleware->alias([

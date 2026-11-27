@@ -13,6 +13,8 @@ use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\Student;
 use App\Domain\Shared\Security\DniHasher;
+use App\Http\Middleware\EnsureTwoFactorForAdmins;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\User;
 use App\Policies\CompanyPolicy;
 use App\Policies\CyclePolicy;
@@ -40,6 +42,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -68,6 +71,9 @@ class AppServiceProvider extends ServiceProvider
         Factory::guessFactoryNamesUsing(
             fn (string $modelName): string => 'Database\\Factories\\'.class_basename($modelName).'Factory'
         );
+
+        // A2 (ADR-0017): Livewire update requests re-run these route middlewares too.
+        Livewire::addPersistentMiddleware([EnsureUserIsActive::class, EnsureTwoFactorForAdmins::class]);
 
         $this->registerPolicies();
         $this->registerPasswordPolicy();
