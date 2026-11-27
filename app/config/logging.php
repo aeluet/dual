@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Logging\MaskPersonalDataTap;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -58,7 +59,7 @@ return [
             'path' => storage_path('logs/security.log'),
             'level' => 'info',
             'days' => 90,
-            'tap' => [App\Support\Logging\MaskPersonalDataTap::class],
+            'tap' => [MaskPersonalDataTap::class],
             'replace_placeholders' => true,
         ],
 

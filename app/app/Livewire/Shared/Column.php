@@ -12,12 +12,12 @@ final class Column
 {
     public ?string $sortColumn = null;
 
-    /** @var (Closure(Model): mixed)|null */
+    /** Receives the row model, returns the (escaped) cell text. */
     public ?Closure $value = null;
 
     public ?string $view = null;
 
-    /** @var (Closure(Model): array<string, mixed>)|null */
+    /** Receives the row model, returns the view data array. */
     public ?Closure $viewData = null;
 
     public bool $isRowHeader = false;
@@ -39,7 +39,7 @@ final class Column
         return $this;
     }
 
-    /** @param  Closure(Model): mixed  $value  escaped text for the cell */
+    /** @param  Closure  $value  fn (Model $row): mixed — escaped text for the cell */
     public function value(Closure $value): self
     {
         $this->value = $value;
@@ -50,7 +50,7 @@ final class Column
     /**
      * Render the cell with a Blade view, e.g. ->view('components.status-chip', fn ($row) => ['status' => $row->status]).
      *
-     * @param  Closure(Model): array<string, mixed>  $data
+     * @param  Closure  $data  fn (Model $row): array<string, mixed>
      */
     public function view(string $view, Closure $data): self
     {

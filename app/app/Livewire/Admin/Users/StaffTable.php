@@ -39,7 +39,7 @@ class StaffTable extends DataTable
             Column::make('name', (string) __('identity.staff.fields.name'))->sortable()->rowHeader(),
             Column::make('email', (string) __('identity.staff.fields.email'))->sortable(),
             Column::make('roles', (string) __('identity.staff.fields.roles'))
-                ->value(fn (User $u): string => $u->roles->map(fn ($r) => Role::from($r->name)->label())->join(', ')),
+                ->value(fn (User $u): string => $u->getRoleNames()->map(fn (string $name): string => Role::from($name)->label())->join(', ')),
             Column::make('status', (string) __('identity.staff.fields.status'))
                 ->view('livewire.admin.users.partials.status', fn (User $u): array => ['user' => $u]),
         ];

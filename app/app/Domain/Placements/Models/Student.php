@@ -2,11 +2,11 @@
 
 namespace App\Domain\Placements\Models;
 
+use App\Domain\Placements\Observers\StudentObserver;
 use App\Domain\Shared\Normalizers\Dni;
 use App\Domain\Shared\Normalizers\PersonName;
 use App\Domain\Shared\Security\DniHasher;
 use App\Models\User;
-use App\Domain\Placements\Observers\StudentObserver;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;

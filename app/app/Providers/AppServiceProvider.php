@@ -104,7 +104,7 @@ class AppServiceProvider extends ServiceProvider
             }
             SecurityLog::event('login', ['user_id' => $e->user->getAuthIdentifier()]);
         });
-        Event::listen(Logout::class, fn (Logout $e) => SecurityLog::event('logout', ['user_id' => $e->user?->getAuthIdentifier()]));
+        Event::listen(Logout::class, fn (Logout $e) => SecurityLog::event('logout', ['user_id' => $e->user->getAuthIdentifier()]));
         Event::listen(PasswordReset::class, fn (PasswordReset $e) => SecurityLog::event('password_reset', ['user_id' => $e->user->getAuthIdentifier()]));
     }
 }

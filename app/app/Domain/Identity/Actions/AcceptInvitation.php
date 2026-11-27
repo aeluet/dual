@@ -55,7 +55,7 @@ final class AcceptInvitation
             $user = User::query()->whereKey($locked->user_id)->lockForUpdate()->firstOrFail();
             $user->password = $password;
             $user->active = true;
-            $user->email_verified_at = $now;
+            $user->email_verified_at = now();
             $user->save();
 
             return $user;
