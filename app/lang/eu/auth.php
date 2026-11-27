@@ -19,7 +19,6 @@ return [
 
     'login' => [
         'title' => 'Hasi saioa',
-        'remember' => 'Gogoratu gailu honetan',
         'submit' => 'Hasi saioa',
         'forgot' => 'Pasahitza ahaztu duzu?',
     ],

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
+use App\Http\Responses\UniformPasswordResetLinkResponse;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
 
 /**
@@ -21,7 +23,8 @@ class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // M1: same answer whether the e-mail exists, is throttled or unknown.
+        $this->app->singleton(FailedPasswordResetLinkRequestResponse::class, UniformPasswordResetLinkResponse::class);
     }
 
     public function boot(): void
@@ -34,11 +37,12 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request): ?User {
             $user = User::query()->where('email', Str::lower((string) $request->input('email')))->first();
 
-            if ($user === null || ! $user->active || $user->password === null) {
-                return null;
-            }
+            // B8: always hash once (dummy hash for unknown/inactive users), so the response
+            // time does not tell which e-mails have an active account.
+            $usable = $user !== null && $user->active && $user->password !== null;
+            $valid = Hash::check((string) $request->input('password'), $usable ? $user->password : self::dummyHash());
 
-            return Hash::check((string) $request->input('password'), $user->password) ? $user : null;
+            return $usable && $valid ? $user : null;
         });
 
         Fortify::loginView(fn () => view('auth.login'));
@@ -57,5 +61,13 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by((string) $request->session()->get('login.id'));
         });
+    }
+
+    private static ?string $dummyHash = null;
+
+    /** Hash of a random string with the current cost, computed once per process (B8). */
+    private static function dummyHash(): string
+    {
+        return self::$dummyHash ??= Hash::make(Str::random(32));
     }
 }

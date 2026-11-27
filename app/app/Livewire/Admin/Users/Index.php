@@ -83,7 +83,7 @@ class Index extends Component
         $this->dispatch('staff-changed');
     }
 
-    public function maskedEmail(): string
+    protected function maskedEmail(): string
     {
         return MaskPersonalData::email($this->email);
     }

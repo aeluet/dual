@@ -123,7 +123,7 @@ class Assign extends DataTable
     public function selectPage(): void
     {
         $this->authorizeAccess();
-        $ids = $this->applySort($this->query())->paginate($this->perPage)->pluck('id')->map(fn ($id): string => (string) $id)->all();
+        $ids = $this->applySort($this->query())->paginate($this->safePerPage())->pluck('id')->map(fn ($id): string => (string) $id)->all();
         $this->selected = array_values(array_unique([...$this->selected, ...$ids]));
     }
 

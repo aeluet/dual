@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureTwoFactorForAdmins;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * TOTP set-up page (SEC-09). Forms post to Fortify's endpoints
@@ -14,10 +15,15 @@ use Illuminate\View\View;
  */
 class TwoFactorSetupController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|Response
     {
         /** @var User $user */
         $user = $request->user();
+
+        // A2: once 2FA is confirmed, managing it needs a session that passed the challenge.
+        if (EnsureTwoFactorForAdmins::mustPassChallenge($request, $user)) {
+            return EnsureTwoFactorForAdmins::sendToChallenge($request, $user);
+        }
 
         $enabled = $user->two_factor_secret !== null;
         $confirmed = $user->hasConfirmedTwoFactor();

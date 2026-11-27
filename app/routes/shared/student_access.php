@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Route;
 | Name: dev.placement-widgets
 */
 if (app()->isLocal()) {
-    Route::get('/dev/placements/{placement}/widgets', function (Placement $placement, NextTaskResolver $next) {
+    Route::get('/dev/placements/{placement}/widgets', function (int $placement, NextTaskResolver $next) {
+        $placement = Placement::visibleTo(auth()->user())->findOrFail($placement); // B7: 404 when not visible
         Gate::authorize('view', $placement);
         $task = $next->forPlacement($placement);
 

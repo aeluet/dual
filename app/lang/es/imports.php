@@ -76,10 +76,12 @@ return [
         'submit' => 'Subir y ver la vista previa',
         'nothing_applied' => 'Subir el fichero no cambia ningún dato: primero se muestra la vista previa.',
         'wrong_type' => 'El fichero no es del tipo esperado. Sube el Excel original sin cambiarle la extensión.',
+        'too_large_uncompressed' => 'El fichero ocupa más de :mb MB descomprimido. Sube el Excel original sin imágenes ni hojas añadidas.',
     ],
 
     'rejected' => [
         'unreadable' => 'No se ha podido leer el fichero. Comprueba que es el Excel original y que no está dañado ni protegido con contraseña.',
+        'too_large_uncompressed' => 'El fichero ocupa más de :mb MB descomprimido y no se lee. Sube el Excel original sin imágenes ni hojas añadidas.',
         'missing_sheet' => 'No se encuentra la hoja ":sheet". Sube el fichero exportado sin modificar.',
         'missing_headers' => 'Faltan columnas obligatorias en la fila 1: :headers.',
         'too_many_rows' => 'El fichero tiene más de :max filas. Divídelo en varios ficheros.',

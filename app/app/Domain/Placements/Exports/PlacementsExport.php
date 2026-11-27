@@ -5,6 +5,7 @@ namespace App\Domain\Placements\Exports;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Support\PlacementFilters;
 use App\Models\User;
+use App\Support\Spreadsheet\SafeCell;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -13,6 +14,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 /**
  * RF-LST-03 (DEBERÍA): Excel of the filtered list, admin only (checked by the caller).
  * Data minimisation: no DNI, no emails or phones — the same columns as the screen plus dates.
+ * Cells are protected against formula injection (SafeCell + FormulaSafeValueBinder, M2).
  */
 final class PlacementsExport implements FromCollection, WithHeadings, WithMapping
 {
@@ -41,7 +43,7 @@ final class PlacementsExport implements FromCollection, WithHeadings, WithMappin
      */
     public function map(mixed $row): array
     {
-        return [
+        return SafeCell::row([
             $row->student->full_name,
             $row->academicYear->code,
             $row->cycle->code,
@@ -53,6 +55,6 @@ final class PlacementsExport implements FromCollection, WithHeadings, WithMappin
             $row->ends_on?->toDateString() ?? '',
             $row->status->label(),
             $row->tutor_id === null ? '' : $row->tutor->name,
-        ];
+        ]);
     }
 }

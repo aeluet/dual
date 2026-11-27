@@ -67,7 +67,7 @@ class Preview extends Component
         }
     }
 
-    public function run(): ImportRun
+    protected function run(): ImportRun
     {
         return ImportRun::query()->with(['user', 'cycle'])->findOrFail($this->runId);
     }
@@ -202,7 +202,7 @@ class Preview extends Component
         }, $name, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function backUrl(ImportRun $run): string
+    protected function backUrl(ImportRun $run): string
     {
         if ($run->kind === ImportKind::Outcomes && $run->cycle_id !== null) {
             return $this->areaRoute('catalog.show', ['cycle' => $run->cycle_id]);

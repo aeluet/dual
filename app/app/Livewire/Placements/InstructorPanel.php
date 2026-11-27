@@ -17,6 +17,8 @@ use Livewire\Component;
  * Company instructor (RF-INS-01…04). Admin and own tutor add, correct or change it; the
  * student only reads. Changing keeps the history (ChangeInstructor). The form always shows
  * the GDPR notice: the instructor does not use the app but their data are processed (C-8).
+ * Correcting the current instructor needs Instructor::update: a tutor cannot edit one that is
+ * also current in another tutor's file, but may change to a new one (ADR-0017).
  */
 class InstructorPanel extends Component
 {
@@ -48,6 +50,9 @@ class InstructorPanel extends Component
     {
         $this->authorize('manageInstructor', $this->placement);
         $current = $this->current();
+        if ($mode === 'edit' && $current !== null) {
+            $this->authorize('update', $current);
+        }
 
         $this->mode = $mode === 'edit' && $current !== null ? 'edit' : 'change';
         $this->existingId = '';
@@ -106,6 +111,7 @@ class InstructorPanel extends Component
 
         $current = $this->current();
         if ($this->mode === 'edit' && $current !== null) {
+            $this->authorize('update', $current);
             $update($current, $data);
         } elseif ($this->existingId !== '') {
             $change($this->placement, Instructor::query()->findOrFail((int) $this->existingId), $user);
@@ -129,6 +135,7 @@ class InstructorPanel extends Component
         return view('livewire.placements.instructor-panel', [
             'current' => $current,
             'canManage' => $canManage && $this->placement->company_id !== null,
+            'canEditCurrent' => $canManage && $current !== null && $user->can('update', $current),
             'history' => $canManage
                 ? $this->placement->instructorAssignments()->with('instructor:id,first_name,last_names')->get()
                 : collect(),

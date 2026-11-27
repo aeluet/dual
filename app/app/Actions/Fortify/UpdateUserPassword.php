@@ -3,8 +3,10 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Support\Auth\EndOtherSessions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserPasswords;
 
@@ -28,8 +30,12 @@ class UpdateUserPassword implements UpdatesUserPasswords
             'current_password.current_password' => __('auth.password_mismatch'),
         ])->validateWithBag('updatePassword');
 
+        // A2/B1 (ADR-0017): new remember token and no other session survives the change.
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'remember_token' => Str::random(60),
         ])->save();
+
+        app(EndOtherSessions::class)($user, session()->getId());
     }
 }

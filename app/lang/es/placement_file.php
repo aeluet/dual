@@ -11,6 +11,7 @@ return [
     'email_hint' => 'Si el alumno aún no ha activado su cuenta, cambiar el email anula el enlace enviado.',
     'company_current' => 'Empresa actual: :name',
     'company_shared_hint' => 'Cambiar el nombre afecta a todos los expedientes de esta empresa.',
+    'company_shared_readonly' => 'La empresa la comparten otros tutores; pide el cambio al administrador.',
     'withdrawn_hint' => 'Solo si el alumno causa baja, renuncia o se anula el expediente.',
     'sections' => [
         'details' => 'Datos del expediente',
@@ -73,6 +74,7 @@ return [
         'existing_hint' => 'Elige uno ya registrado o deja «Persona nueva» y escribe sus datos.',
         'new_person' => 'Persona nueva',
         'change_hint' => ':name quedará en el histórico hasta ayer.',
+        'shared_readonly' => 'Este instructor también figura en expedientes de otros tutores: no puedes corregir sus datos. Puedes cambiar de instructor o pedir el cambio al administrador.',
         'gdpr_title' => 'Protección de datos',
         'gdpr_body' => 'El instructor no usa la aplicación, pero sus datos se tratan para el seguimiento de la estancia. Informa al instructor de que el centro trata su nombre y sus datos de contacto con esa finalidad.',
         'gdpr_link' => 'Aviso legal y protección de datos',

@@ -103,13 +103,23 @@
                 <legend class="text-lg font-bold text-brand-navy px-1">{{ __('placement_file.sections.company') }}</legend>
                 <p class="mb-3">{{ __('placement_file.company_current', ['name' => $company['name'] ?? '—']) }}
                     @include('livewire.placements.partials.imported', ['field' => 'company_id'])</p>
-                <x-form.input name="companySearch" type="search" :label="__('students.create.company.search')" :hint="__('students.create.company.search_hint')"
-                              wire:model.live.debounce.300ms="companySearch" autocomplete="off" />
-                @include('livewire.placements.partials.company-results', ['results' => $companyResults])
-                <div class="grid gap-x-4 sm:grid-cols-2">
-                    <x-form.input name="company.name" :label="__('placement_file.fields.company.name')" wire:model="company.name" required :hint="__('placement_file.company_shared_hint')" />
-                    <x-form.input name="company.territory" :label="__('placement_file.fields.company.territory')" wire:model="company.territory" />
-                </div>
+                @if ($canChangeCompany)
+                    <x-form.input name="companySearch" type="search" :label="__('students.create.company.search')" :hint="__('students.create.company.search_hint')"
+                                  wire:model.live.debounce.300ms="companySearch" autocomplete="off" />
+                    @include('livewire.placements.partials.company-results', ['results' => $companyResults])
+                @endif
+                @if ($canUpdateCompany)
+                    <div class="grid gap-x-4 sm:grid-cols-2">
+                        <x-form.input name="company.name" :label="__('placement_file.fields.company.name')" wire:model="company.name" required :hint="__('placement_file.company_shared_hint')" />
+                        <x-form.input name="company.territory" :label="__('placement_file.fields.company.territory')" wire:model="company.territory" />
+                    </div>
+                @else
+                    <dl class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-x-4 gap-y-2 mb-3">
+                        <dt class="font-bold">{{ __('placement_file.fields.company.territory') }}</dt>
+                        <dd>{{ $company['territory'] ?? '—' }}</dd>
+                    </dl>
+                    <p class="alert" role="note">{{ __('placement_file.company_shared_readonly') }}</p>
+                @endif
             </fieldset>
 
             <fieldset class="card">

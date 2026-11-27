@@ -33,10 +33,16 @@ class PlacementPolicy
         return $user->isAdmin();
     }
 
-    /** Edit student and company data. */
+    /** Edit student and placement data (company data: CompanyPolicy::update, ADR-0017). */
     public function update(User $user, Placement $placement): bool
     {
         return $user->isAdmin() || $placement->isTutoredBy($user);
+    }
+
+    /** Move the placement to another company: admin only (ADR-0017). */
+    public function changeCompany(User $user, Placement $placement): bool
+    {
+        return $user->isAdmin();
     }
 
     public function updateModality(User $user, Placement $placement): bool

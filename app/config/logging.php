@@ -64,12 +64,14 @@ return [
         ],
 
         'stack' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),
             'ignore_exceptions' => false,
         ],
 
         'single' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'single',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -77,6 +79,7 @@ return [
         ],
 
         'daily' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
             'level' => env('LOG_LEVEL', 'debug'),
@@ -106,6 +109,7 @@ return [
         ],
 
         'stderr' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
             'handler' => StreamHandler::class,
@@ -117,6 +121,7 @@ return [
         ],
 
         'syslog' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'syslog',
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
@@ -124,6 +129,7 @@ return [
         ],
 
         'errorlog' => [
+            'tap' => [MaskPersonalDataTap::class], // B4: mask DNI/e-mails everywhere
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,

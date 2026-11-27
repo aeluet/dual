@@ -3,6 +3,7 @@
 namespace App\Domain\Placements\Notifications;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldBeEncrypted;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -11,7 +12,7 @@ use Illuminate\Notifications\Notification;
  * RF-TUT-04: the previous tutor is told that N of their students now have another tutor.
  * Minimal data (SEC-22): a count only.
  */
-class StudentsReassigned extends Notification implements ShouldQueue
+class StudentsReassigned extends Notification implements ShouldBeEncrypted, ShouldQueue
 {
     use Queueable;
 

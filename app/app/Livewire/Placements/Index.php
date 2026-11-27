@@ -85,7 +85,7 @@ class Index extends DataTable
         return $user;
     }
 
-    public function filters(): PlacementFilters
+    protected function filters(): PlacementFilters
     {
         $user = $this->user();
 

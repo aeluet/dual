@@ -68,9 +68,14 @@ class TutorPanel extends Component
         return User::query()->role(Role::Tutor->value)->where('active', true)->pluck('id')->map(fn ($id): int => (int) $id)->all();
     }
 
-    public function selectedTutorName(): string
+    /** Name for the confirmation dialog: only active tutors, only for users who may assign (A1). */
+    private function selectedTutorName(): string
     {
-        return $this->tutorId !== '' ? (string) User::query()->whereKey((int) $this->tutorId)->value('name') : '';
+        if ($this->tutorId === '' || ! in_array((int) $this->tutorId, $this->tutorIds(), true)) {
+            return '';
+        }
+
+        return (string) User::query()->whereKey((int) $this->tutorId)->value('name');
     }
 
     public function render(ComputeTutorWorkload $workload, SuggestTutors $suggest): View
@@ -104,6 +109,7 @@ class TutorPanel extends Component
             'current' => $this->placement->tutor_id !== null ? User::query()->find($this->placement->tutor_id, ['id', 'name', 'email']) : null,
             'options' => $options,
             'suggestions' => $suggestions,
+            'selectedTutorName' => $canAssign ? $this->selectedTutorName() : '',
         ]);
     }
 }
