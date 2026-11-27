@@ -1,0 +1,8 @@
+# Ficheros de origen y documentos de trabajo (no se versionan en la raíz)
+/*.xls
+/*.xlsx
+/*.xlsm
+/~$*
+/Prompt-a Aplikazioa.md
+.DS_Store
+.claude/settings.local.json
