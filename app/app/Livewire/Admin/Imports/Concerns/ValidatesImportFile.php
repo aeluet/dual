@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Imports\Concerns;
 
 use App\Domain\Imports\Enums\ImportKind;
 use App\Domain\Imports\Support\ImportPipeline;
+use App\Support\Files\ZipContainer;
 use Closure;
 use Illuminate\Http\UploadedFile;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -40,6 +41,13 @@ trait ValidatesImportFile
                 }
                 if (! in_array(strtolower((string) $value->getMimeType()), $mimes, true)) {
                     $fail((string) __('imports.upload.wrong_type'));
+
+                    return;
+                }
+                // B3: zip bomb check before PhpSpreadsheet touches the file.
+                $mb = (int) config('dual.imports.max_uncompressed_mb', 50);
+                if (ZipContainer::expandsOver((string) $value->getRealPath(), $mb * 1024 * 1024)) {
+                    $fail((string) __('imports.upload.too_large_uncompressed', ['mb' => $mb]));
 
                     return;
                 }

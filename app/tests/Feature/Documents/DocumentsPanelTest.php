@@ -164,8 +164,7 @@ it('gives the student a read-only panel (RF-DOC-02)', function () {
     Livewire::actingAs($student)->test(Panel::class, ['placement' => $placement])
         ->assertSee(__('documents.panel.download'))
         ->assertDontSee(__('documents.panel.upload_title'))
-        ->set('upload', pdfUpload())
-        ->call('save')
+        ->call('save') // B6: the temporary upload itself is refused, see below
         ->assertForbidden();
 
     Livewire::actingAs($student)->test(Panel::class, ['placement' => $placement])
@@ -188,4 +187,23 @@ it('never deletes another placement\'s document through a crafted id', function 
     expect(fn () => Livewire::actingAs($tutor)->test(Panel::class, ['placement' => $mine])->call('askDelete', $foreign->id))
         ->toThrow(ModelNotFoundException::class)
         ->and($foreign->fresh())->not->toBeNull();
+});
+
+it('does not let the student start a temporary upload (B6)', function () {
+    $student = User::factory()->student()->create();
+    $placement = Placement::factory()->forStudentUser($student)->create();
+
+    Livewire::actingAs($student)->test(Panel::class, ['placement' => $placement])
+        ->call('_startUpload', 'upload', [['name' => 'x.pdf', 'size' => 10, 'type' => 'application/pdf']], false)
+        ->assertForbidden();
+});
+
+it('still lets the own tutor start a temporary upload (B6)', function () {
+    $tutor = User::factory()->tutor()->create();
+    $placement = Placement::factory()->tutoredBy($tutor)->create();
+
+    Livewire::actingAs($tutor)->test(Panel::class, ['placement' => $placement])
+        ->call('_startUpload', 'upload', [['name' => 'x.pdf', 'size' => 10, 'type' => 'application/pdf']], false)
+        ->assertOk()
+        ->assertDispatched('upload:generatedSignedUrl');
 });

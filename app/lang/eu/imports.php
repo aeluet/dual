@@ -77,10 +77,12 @@ return [
         'submit' => 'Igo eta ikusi aurrebista',
         'nothing_applied' => 'Fitxategia igotzeak ez du daturik aldatzen: lehenik aurrebista erakusten da.',
         'wrong_type' => 'Fitxategia ez da espero zen motakoa. Igo jatorrizko Excela, luzapena aldatu gabe.',
+        'too_large_uncompressed' => 'Fitxategiak :mb MB baino gehiago hartzen ditu deskonprimatuta. Igo jatorrizko Excela, irudirik eta orri gehigarririk gabe.',
     ],
 
     'rejected' => [
         'unreadable' => 'Ezin izan da fitxategia irakurri. Egiaztatu jatorrizko Excela dela, ez dagoela hondatuta eta ez duela pasahitzik.',
+        'too_large_uncompressed' => 'Fitxategiak :mb MB baino gehiago hartzen ditu deskonprimatuta eta ez da irakurtzen. Igo jatorrizko Excela, irudirik eta orri gehigarririk gabe.',
         'missing_sheet' => 'Ez da ":sheet" orria aurkitu. Igo esportatutako fitxategia aldatu gabe.',
         'missing_headers' => 'Derrigorrezko zutabeak falta dira 1. errenkadan: :headers.',
         'too_many_rows' => 'Fitxategiak :max errenkada baino gehiago ditu. Banatu hainbat fitxategitan.',

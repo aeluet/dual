@@ -3,6 +3,7 @@
 namespace App\Domain\Imports\Parsers;
 
 use App\Domain\Imports\Exceptions\ImportFileRejected;
+use App\Support\Files\ZipContainer;
 use Generator;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -18,7 +19,9 @@ use Throwable;
  *  - read-only data mode: no styles, no VBA (the .xlsm has no macros and none are kept);
  *  - formulas are never evaluated: the cached value stored in the file is used;
  *  - rows are loaded in chunks through a read filter (the .xlsm declares ~65 000 rows), so the
- *    memory depends on the chunk size and not on the file.
+ *    memory depends on the chunk size and not on the file;
+ *  - B3: an OOXML (zip) file whose entries add up to more than dual.imports.max_uncompressed_mb
+ *    once inflated is refused before PhpSpreadsheet opens it (zip bomb).
  *
  * Values are returned as strings; empty cells and empty rows are left out.
  */
@@ -43,6 +46,8 @@ final class SpreadsheetReader
      */
     public function rows(string $path, array $allowedTypes, int $maxRow, ?string $sheetName = null, ?string $lastColumn = null, int $chunk = 500): Generator
     {
+        self::guardUncompressedSize($path);
+
         try {
             $type = IOFactory::identify($path, $allowedTypes);
             $names = IOFactory::createReader($type)->listWorksheetNames($path);
@@ -73,6 +78,8 @@ final class SpreadsheetReader
      */
     public function declaredRows(string $path, array $allowedTypes): int
     {
+        self::guardUncompressedSize($path);
+
         try {
             $reader = IOFactory::createReader(IOFactory::identify($path, $allowedTypes));
             $info = $reader->listWorksheetInfo($path);
@@ -156,5 +163,14 @@ final class SpreadsheetReader
             is_scalar($value) => (string) $value,
             default => '',
         };
+    }
+
+    /** B3: refuses zip containers that inflate over the configured limit. */
+    public static function guardUncompressedSize(string $path): void
+    {
+        $mb = (int) config('dual.imports.max_uncompressed_mb', 50);
+        if (ZipContainer::expandsOver($path, $mb * 1024 * 1024)) {
+            throw new ImportFileRejected('too_large_uncompressed', ['mb' => $mb]);
+        }
     }
 }

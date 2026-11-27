@@ -3,6 +3,7 @@
 namespace App\Domain\Documents\Support;
 
 use App\Domain\Documents\Exceptions\InvalidDocumentFile;
+use App\Support\Files\ZipContainer;
 use Illuminate\Http\UploadedFile;
 use ZipArchive;
 
@@ -10,7 +11,8 @@ use ZipArchive;
  * SEC-17 / RF-DOC-03: validates the REAL content of an upload, not what the browser claims.
  * The extension must be whitelisted AND the content (libmagic) must match that extension, so a
  * `.php` renamed to `.pdf`, or a PNG renamed to `.pdf`, is rejected. Office files are ZIP
- * containers: the expected part (word/document.xml, xl/workbook.xml) must be inside.
+ * containers: the expected part (word/document.xml, xl/workbook.xml) must be inside, and no
+ * macros (vbaProject.bin) or external links (externalLinks/) are accepted (B9, ADR-0017).
  */
 final class DocumentFileInspector
 {
@@ -85,9 +87,26 @@ final class DocumentFileInspector
         }
 
         try {
-            return $zip->locateName($entry) !== false && $zip->locateName('[Content_Types].xml') !== false;
+            if ($zip->locateName($entry) === false || $zip->locateName('[Content_Types].xml') === false) {
+                return false;
+            }
         } finally {
             $zip->close();
         }
+
+        return ! $this->hasActiveContent($path);
+    }
+
+    /** B9: macros or links to external workbooks. */
+    private function hasActiveContent(string $path): bool
+    {
+        foreach (ZipContainer::entries($path) as $name) {
+            $name = strtolower($name);
+            if (str_ends_with($name, 'vbaproject.bin') || str_contains($name, 'externallinks/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
