@@ -648,10 +648,10 @@ Fuente: plantillas oficiales del centro (aurkezpen eta ariketa-dokumentuak Migue
 | `muted` | `#5B6B80` | Texto secundario (sobre blanco; sobre `light` 4,98) | 5,44 ✅ |
 | `light` | `#EEF6FB` | Paneles y fondos de tarjeta | — |
 | `line` | `#D3E2EE` | Bordes **decorativos** (no para delimitar campos de formulario: 1,32) | — |
-| `bad` | `#C94A46` | Error / vencido (texto 4,61 ✅; fondo `#FBECEB`) | 4,61 ✅ |
+| ⚠️ `bad` | `#B03A36` | Error / vencido (fondo `#FBECEB`: 5,22 ✅). La marca usaba `#C94A46`, que sobre ese fondo da 4,02 ❌ (detectado por axe, ADR-0014) | ≥ 5,2 ✅ |
 | `good` | `#2E9E6B` | Correcto / hecho: solo iconos y fondos (`#E8F5EF`) | 3,38 ⚠️ solo UI/texto grande |
 | ⚠️ `good-text` | `#237A52` | Texto de "correcto/hecho" | 5,28 ✅ |
-| ⚠️ `warn` | `#A35F00` | "Vence en ≤ 2 días" (no existe en la marca) | 5,01 ✅ |
+| ⚠️ `warn` | `#965700` | "Vence en ≤ 2 días" (no existe en la marca; `#A35F00` daba 4,47 sobre su fondo, ADR-0014) | ≥ 5,2 ✅ |
 | `field-border` | `#5B6B80` (= `muted`) | Borde de los campos de formulario (≥ 3:1) | 5,44 ✅ |
 
 Regla de marca que se mantiene: **rojo y verde solo para mal/bien** (error/vencido, hecho/correcto). El resto de estados se distinguen con navy/muted + icono + texto.
@@ -723,7 +723,7 @@ Esta sección recoge los puntos en los que **las pautas (marca, seguridad, acces
   - WCAG prohíbe comunicar información solo con el color. Además, ningún amarillo legible como texto alcanza 4,5:1 sobre blanco.
 - **Propuesta:**
   - Estados con **icono + texto + color**: rojo para *Vencida* (encaja con "mal"), verde para *Hecha* (encaja con "bien").
-  - Un ámbar nuevo `#A35F00` para *Vence en ≤ 2 días*.
+  - Un ámbar nuevo `#965700` para *Vence en ≤ 2 días*.
   - Navy y gris para *Esta semana* y *Con margen*.
   - Sin amarillo.
 - **Decide:** responsable de imagen (ampliar la paleta con el ámbar) y el centro (aceptar que no habrá amarillo).
