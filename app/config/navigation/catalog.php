@@ -16,6 +16,7 @@ return [
         'label' => 'catalog.nav.my_catalog',
         'icon' => 'clipboard',
         'roles' => ['tutor'],
+        'hide_for_roles' => ['admin'], // the admin entry already covers every cycle
         'order' => 32,
         'active' => 'tutor.catalog.*',
     ],

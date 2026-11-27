@@ -46,3 +46,12 @@ it('extends the session with the keepalive endpoint (UX-03)', function () {
 it('does not expose dev pages outside local', function () {
     $this->get('/dev/styleguide')->assertNotFound();
 });
+
+it('shows a single catalog entry to an admin who is also a tutor', function () {
+    $user = User::factory()->admin()->create();
+    $user->assignRole('tutor');
+
+    $keys = array_column(app(NavigationRegistry::class)->for($user), 'key');
+
+    expect($keys)->toContain('catalog')->not->toContain('catalog-tutor');
+});

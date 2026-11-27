@@ -55,7 +55,7 @@ Test credentials (local, `DevSeeder`): see `README.md`.
 
 ## 4. Navigation menu — one file per epic
 
-Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, `label` lang key, `icon`, `roles`, `order`, `active` pattern, optional `feature` / `can`). See `config/navigation/core.php` for the contract and order ranges. The layout (`components/layouts/app.blade.php`) is never touched. Icons available: see `resources/views/components/icon.blade.php` (add new `@case`s at the end if needed).
+Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, `label` lang key, `icon`, `roles`, `order`, `active` pattern, optional `feature` / `can` / `hide_for_roles` — hides the entry when the user also has one of those roles, e.g. the tutor catalog for an admin+tutor). See `config/navigation/core.php` for the contract and order ranges. The layout (`components/layouts/app.blade.php`) is never touched. Icons available: see `resources/views/components/icon.blade.php` (add new `@case`s at the end if needed).
 
 ## 5. Translations — one file per domain
 
