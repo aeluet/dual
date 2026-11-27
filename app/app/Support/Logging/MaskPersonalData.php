@@ -9,7 +9,7 @@ final class MaskPersonalData
 {
     private const DNI_PATTERN = '/\b(?:\d{8}|[XYZxyz]\d{7})[A-Za-z]\b/';
 
-    private const EMAIL_PATTERN = '/([A-Za-z0-9._%+\-])[A-Za-z0-9._%+\-]*@([A-Za-z0-9.\-]+\.[A-Za-z]{2,})/';
+    private const EMAIL_PATTERN = '/([\p{L}\p{N}._%+\-])[\p{L}\p{N}._%+\-]*@([\p{L}\p{N}.\-]+\.[\p{L}]{2,})/u';
 
     public static function string(string $value): string
     {

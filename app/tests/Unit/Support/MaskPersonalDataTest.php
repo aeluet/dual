@@ -24,3 +24,7 @@ it('masks the security channel output (SEC-21)', function () {
     @unlink($path);
     expect($content)->toContain('a•••@example.com')->not->toContain('ane@example.com')->not->toContain('12345678Z');
 });
+
+it('masks e-mails with non-ASCII characters in full', function () {
+    expect(MaskPersonalData::email('beñat.ortiz@imaltuna.com'))->toBe('b•••@imaltuna.com');
+});
