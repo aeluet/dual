@@ -58,14 +58,17 @@ final class AssignTutor
                 'assigned_by' => $by?->id,
             ]);
 
-            $placement->tutor_id = $tutor->id;
-            $placement->save();
-            $placement->setRelation('tutor', $tutor);
-
+            // Move the pending tasks before saving the placement: PlacementTasksObserver also reassigns
+            // them on tutor change, and MySQL reports changed (not matched) rows, so counting afterwards gives 0.
             $moved = Task::query()
                 ->where('placement_id', $placement->id)
                 ->pending()
+                ->where(fn ($q) => $q->whereNull('assignee_id')->orWhere('assignee_id', '!=', $tutor->id))
                 ->update(['assignee_id' => $tutor->id]);
+
+            $placement->tutor_id = $tutor->id;
+            $placement->save();
+            $placement->setRelation('tutor', $tutor);
 
             ($this->syncTutorCycles)($tutor);
             if ($previousId !== null) {
