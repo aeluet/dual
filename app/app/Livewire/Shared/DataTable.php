@@ -89,7 +89,7 @@ abstract class DataTable extends Component
         return $sortable;
     }
 
-    public function ariaSort(Column $column): ?string
+    protected function ariaSort(Column $column): ?string
     {
         if ($column->sortColumn === null) {
             return null;

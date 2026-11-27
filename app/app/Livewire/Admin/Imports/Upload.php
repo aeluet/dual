@@ -37,7 +37,7 @@ class Upload extends Component
         $this->authorize('create', [ImportRun::class, $this->importKind()]);
     }
 
-    public function importKind(): ImportKind
+    protected function importKind(): ImportKind
     {
         return ImportKind::from($this->kind);
     }

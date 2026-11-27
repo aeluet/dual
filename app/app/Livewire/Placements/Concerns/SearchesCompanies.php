@@ -9,14 +9,16 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Company look-up by CIF or name (RF-ALT-04): choosing an existing company fills in its data,
- * so it is never typed twice (SC 3.3.7). Companies are not personal data of a placement.
+ * so it is never typed twice (SC 3.3.7). The results (name + CIF of every company) are only
+ * computed in render() for users who may choose a company (ADR-0017): protected, so the
+ * client cannot call it.
  */
 trait SearchesCompanies
 {
     public string $companySearch = '';
 
     /** @return Collection<int, Company> */
-    public function companyResults(): Collection
+    protected function companyResults(): Collection
     {
         $term = trim($this->companySearch);
         if (mb_strlen($term) < 2) {

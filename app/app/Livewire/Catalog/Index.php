@@ -125,7 +125,7 @@ class Index extends Component
         ])->title((string) __('catalog.cycles.title'));
     }
 
-    public function showUrl(Cycle $cycle): string
+    protected function showUrl(Cycle $cycle): string
     {
         return $this->areaRoute('catalog.show', ['cycle' => $cycle->id]);
     }

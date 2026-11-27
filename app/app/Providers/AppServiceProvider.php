@@ -8,14 +8,18 @@ use App\Domain\Catalog\Models\Module;
 use App\Domain\Documents\Models\Document;
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\Imports\Models\ImportRun;
+use App\Domain\Placements\Models\Company;
+use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\Student;
 use App\Domain\Shared\Security\DniHasher;
 use App\Models\User;
+use App\Policies\CompanyPolicy;
 use App\Policies\CyclePolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\FollowUpPolicy;
 use App\Policies\ImportRunPolicy;
+use App\Policies\InstructorPolicy;
 use App\Policies\LearningOutcomePolicy;
 use App\Policies\ModulePolicy;
 use App\Policies\PlacementPolicy;
@@ -81,6 +85,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ImportRun::class, ImportRunPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Cycle::class, CyclePolicy::class);
+        Gate::policy(Company::class, CompanyPolicy::class);
+        Gate::policy(Instructor::class, InstructorPolicy::class);
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());
     }

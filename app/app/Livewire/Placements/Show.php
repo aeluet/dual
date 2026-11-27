@@ -30,7 +30,7 @@ class Show extends Component
     }
 
     /** @return array<string, string> tab key => label, in the spec order */
-    public function tabs(): array
+    protected function tabs(): array
     {
         /** @var User $user */
         $user = auth()->user();

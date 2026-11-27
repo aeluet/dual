@@ -170,7 +170,7 @@ class Create extends Component
     }
 
     /** RF-ALT-04 / RF-IMP-07: a known DNI is linked and its data are not asked again. */
-    public function existingStudent(): ?Student
+    protected function existingStudent(): ?Student
     {
         $dni = (string) ($this->student['dni'] ?? '');
 

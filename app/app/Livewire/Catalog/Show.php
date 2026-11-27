@@ -60,7 +60,7 @@ class Show extends Component
         $this->cycleId = $cycle->id;
     }
 
-    public function cycle(): Cycle
+    protected function cycle(): Cycle
     {
         return Cycle::query()->findOrFail($this->cycleId);
     }

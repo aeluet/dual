@@ -19,10 +19,16 @@
             <p role="status">{{ __('placement_file.instructor.empty') }}</p>
         @endif
 
+        @if ($canManage && $mode === '' && $current && ! $canEditCurrent)
+            <p class="alert mt-4" role="note">{{ __('placement_file.instructor.shared_readonly') }}</p>
+        @endif
+
         @if ($canManage && $mode === '')
             <div class="flex flex-wrap gap-3 mt-4">
                 @if ($current)
-                    <button type="button" class="btn btn-secondary" wire:click="open('edit')">{{ __('placement_file.instructor.edit') }}</button>
+                    @if ($canEditCurrent)
+                        <button type="button" class="btn btn-secondary" wire:click="open('edit')">{{ __('placement_file.instructor.edit') }}</button>
+                    @endif
                     <button type="button" class="btn btn-secondary" wire:click="open('change')">{{ __('placement_file.instructor.change') }}</button>
                 @else
                     <button type="button" class="btn btn-primary" wire:click="open('change')">{{ __('placement_file.instructor.add') }}</button>

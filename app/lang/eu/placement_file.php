@@ -11,6 +11,7 @@ return [
     'email_hint' => 'Ikasleak oraindik kontua aktibatu ez badu, emaila aldatzeak bidalitako esteka baliogabetzen du.',
     'company_current' => 'Uneko enpresa: :name',
     'company_shared_hint' => 'Izena aldatzeak enpresa honen espediente guztiei eragiten die.',
+    'company_shared_readonly' => 'Enpresa beste tutore batzuekin partekatzen da: datuak aldatzeko, eskatu administratzaileari.',
     'withdrawn_hint' => 'Ikasleak baja hartzen badu, uko egiten badio edo espedientea baliogabetzen bada bakarrik.',
     'sections' => [
         'details' => 'Espedientearen datuak',
@@ -73,6 +74,7 @@ return [
         'existing_hint' => 'Aukeratu erregistratutako bat edo utzi «Pertsona berria» eta idatzi bere datuak.',
         'new_person' => 'Pertsona berria',
         'change_hint' => ':name historikoan geratuko da atzo arte.',
+        'shared_readonly' => 'Instruktore hau beste tutore batzuen espedienteetan ere badago: ezin dituzu bere datuak zuzendu. Instruktorea aldatu dezakezu, edo eskatu aldaketa administratzaileari.',
         'gdpr_title' => 'Datuen babesa',
         'gdpr_body' => 'Instruktoreak ez du aplikazioa erabiltzen, baina bere datuak egonaldiaren jarraipenerako tratatzen dira. Jakinarazi instruktoreari ikastetxeak bere izena eta harremanetarako datuak helburu horretarako tratatzen dituela.',
         'gdpr_link' => 'Lege-oharra eta datuen babesa',
