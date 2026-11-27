@@ -57,7 +57,8 @@ it('always checks a password hash, also for unknown or inactive users (B8)', fun
         'unknown' => 'inor-ez@example.com',
         'inactive' => User::factory()->tutor()->inactive()->create()->email,
     };
-    Hash::partialMock()->shouldReceive('check')->once()->andReturnFalse();
+    Hash::shouldReceive('make')->zeroOrMoreTimes()->andReturn('$2y$04$dummy');
+    Hash::shouldReceive('check')->once()->andReturnFalse();
 
     $this->post('/login', ['email' => $email, 'password' => 'edozein-pasahitz'])->assertSessionHasErrors('email');
     $this->assertGuest();
