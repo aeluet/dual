@@ -9,6 +9,7 @@ use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\FollowUps\Models\FollowUpOutcome;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Imports\Models\ImportRow;
+use App\Domain\Placements\Events\PlacementBecameComplete;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\PlacementInstructor;
 use App\Domain\Placements\Models\PlacementPeriod;
@@ -19,9 +20,12 @@ use App\Domain\Shared\Security\DniHasher;
 use App\Domain\Tasks\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 
 it('wires every phase 1 relation (data model smoke test)', function () {
+    // E8: a complete placement generates its own tasks/follow-ups; this smoke test builds them by hand.
+    Event::fake([PlacementBecameComplete::class]);
     $tutor = User::factory()->tutor()->create();
     $placement = Placement::factory()->tutoredBy($tutor)->create();
     PlacementPeriod::factory()->create(['placement_id' => $placement->id]);

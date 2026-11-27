@@ -34,6 +34,8 @@ class InvitationController extends Controller
             'error' => $error,
             'action' => $request->fullUrl(),
             'maskedEmail' => MaskPersonalData::email($invitation->email),
+            // E7: student links carry the placement; they get the notice adapted to minors (SEC-27, C-9).
+            'audience' => $invitation->placement_id !== null ? 'student' : 'staff',
         ], $error ? 410 : 200);
     }
 
