@@ -55,7 +55,7 @@ it('applies the §3 matrix to document downloads', function (string $role, bool 
         expect($response->streamedContent())->toBe('%PDF-1.4 test')
             ->and($logged)->toContain('document_downloaded');
     } else {
-        $response->assertForbidden();
+        $response->assertNotFound(); // B7: a document of a placement you cannot see does not exist
         expect($logged)->not->toContain('document_downloaded');
     }
 })->with([
@@ -84,4 +84,13 @@ it('requires authentication to download', function () {
     $document = Document::factory()->create();
 
     $this->get(route('documents.download', $document))->assertRedirect('/login');
+});
+
+it('answers 404 for a document that does not exist and for one of an invisible placement alike (B7)', function () {
+    $tutor = downloadActor('tutor');
+    $foreign = documentFor($tutor, 'tutor', false);
+
+    $this->actingAs($tutor);
+    $this->get(route('documents.download', $foreign))->assertNotFound();
+    $this->get(route('documents.download', 999999))->assertNotFound();
 });

@@ -57,7 +57,7 @@ it('lets an activated student see only their own data (§12.3-4)', function () {
 
     $this->actingAs($student);
     $this->get(route('documents.download', $own))->assertOk();
-    $this->get(route('documents.download', $foreign))->assertForbidden();
+    $this->get(route('documents.download', $foreign))->assertNotFound(); // B7
     $this->get(route('tutor.tasks.index'))->assertForbidden();
     $this->get(route('tutor.student-access.index'))->assertForbidden();
     $this->get(route('admin.tasks.index'))->assertForbidden();

@@ -34,6 +34,9 @@ abstract class DataTable extends Component
 
     public int $perPage = 25;
 
+    /** B2: page sizes a client may ask for; anything else falls back to 25. */
+    public const PER_PAGE_OPTIONS = [10, 25, 50, 100];
+
     abstract protected function authorizeAccess(): void;
 
     /** @return Builder<TModel> */
@@ -102,6 +105,17 @@ abstract class DataTable extends Component
         return $this->sortDirection === 'desc' ? 'descending' : 'ascending';
     }
 
+    public function updatedPerPage(): void
+    {
+        $this->perPage = $this->safePerPage();
+        $this->resetPage();
+    }
+
+    protected function safePerPage(): int
+    {
+        return in_array($this->perPage, static::PER_PAGE_OPTIONS, true) ? $this->perPage : 25;
+    }
+
     public function render(): View
     {
         $this->authorizeAccess();
@@ -115,7 +129,7 @@ abstract class DataTable extends Component
         }
 
         return view('livewire.shared.data-table', [
-            'rows' => $query->paginate($this->perPage),
+            'rows' => $query->paginate($this->safePerPage()),
             'columns' => $this->columns(),
             'caption' => $this->caption(),
             'empty' => $this->emptyMessage(),

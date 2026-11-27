@@ -48,9 +48,9 @@ it('protects the placement file page', function (string $role, bool $own, int $s
 })->with([
     ['admin', false, 200],
     ['tutor', true, 200],
-    ['tutor', false, 403],
+    ['tutor', false, 404],   // B7: not visible = does not exist
     ['student', true, 200],
-    ['student', false, 403],
+    ['student', false, 404],
 ]);
 
 it('shows each tab only to whom §3 allows (C-10)', function (string $role, bool $own, array $visible, array $hidden) {

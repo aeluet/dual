@@ -23,8 +23,13 @@ class Show extends Component
     #[Locked]
     public Placement $placement;
 
-    public function mount(Placement $placement): void
+    /** B7: a placement the user cannot see answers 404, not 403 (its existence is not revealed). */
+    public function mount(Placement|int|string $placement): void
     {
+        /** @var User $user */
+        $user = auth()->user();
+        $id = $placement instanceof Placement ? (int) $placement->getKey() : (int) $placement;
+        $placement = Placement::visibleTo($user)->findOrFail($id);
         $this->authorize('view', $placement);
         $this->placement = $placement->load(['student', 'cycle', 'academicYear']);
     }
