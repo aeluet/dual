@@ -101,8 +101,16 @@ test.describe('tutor', () => {
         await expectNoSeriousA11yViolations(page, 'student access');
     });
 
+    test('catalogue of my cycles', async ({ page }) => {
+        await page.goto('/tutor/catalog');
+        await expectNoSeriousA11yViolations(page, 'tutor catalogue');
+        await page.goto('/tutor/catalog/import');
+        await expectNoSeriousA11yViolations(page, 'tutor catalogue import');
+    });
+
     test('does not see the admin screens', async ({ page }) => {
         const response = await page.goto('/admin/tasks');
         expect(response?.status()).toBe(403);
+        await expectNoSeriousA11yViolations(page, '403 page');
     });
 });

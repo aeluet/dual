@@ -32,6 +32,11 @@ test.describe('admin', () => {
         ['/admin/tutors/assign', 'tutor assignment'],
         ['/admin/users', 'staff users'],
         ['/admin/tasks', 'admin pending lists'],
+        ['/admin/imports', 'imports history'],
+        ['/admin/imports/new/placements', 'placements import upload'],
+        ['/admin/imports/new/calendar', 'calendar import upload'],
+        ['/admin/catalog', 'catalogue'],
+        ['/admin/catalog/import', 'catalogue import'],
         ['/dev/styleguide', 'styleguide'],
         ['/dev/csp-spike', 'CSP spike'],
     ]) {
@@ -42,13 +47,34 @@ test.describe('admin', () => {
         });
     }
 
-    test('keyboard only: a confirm dialog on the styleguide returns the focus', async ({ page }) => {
-        await page.goto('/dev/styleguide');
-        const opener = page.locator('[data-dialog-open]').first();
+    test('drill-down screens: catalogue cycle and tutor cycles', async ({ page }) => {
+        await page.goto('/admin/catalog');
+        await page.locator('main a[href*="/admin/catalog/"]:not([href$="/import"])').first().click();
+        await expect(page).toHaveURL(/\/admin\/catalog\/\d+$/);
+        await expectNoSeriousA11yViolations(page, 'catalogue cycle');
+
+        await page.goto('/admin/tutors');
+        await page.locator('main a[href*="/cycles"]').first().click();
+        await expect(page).toHaveURL(/\/admin\/tutors\/\d+\/cycles$/);
+        await expectNoSeriousA11yViolations(page, 'tutor cycles');
+    });
+
+    test('uploads the sample .xlsm and reviews the import preview (§12.3 #1)', async ({ page }) => {
+        await page.goto('/admin/imports/new/placements');
+        await page.locator('#import-file').setInputFiles('tests/Fixtures/datosAlumnos-motza.xlsm');
+        await page.waitForLoadState('networkidle');
+        await page.locator('main form button[type=submit]').click();
+        await expect(page).toHaveURL(/\/admin\/imports\/\d+$/, { timeout: 30_000 });
+        await page.waitForLoadState('networkidle');
+        await expectNoSeriousA11yViolations(page, 'import preview');
+    });
+
+    test('keyboard only: a confirm dialog returns the focus to its opener', async ({ page }) => {
+        await page.goto('/dev/csp-spike');
+        const opener = page.getByTestId('open-dialog');
         await opener.focus();
         await page.keyboard.press('Enter');
-        const id = await opener.getAttribute('data-dialog-open');
-        const dialog = page.locator(`dialog#${id}`);
+        const dialog = page.locator('dialog#spike-dialog');
         await expect(dialog).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();

@@ -138,7 +138,9 @@ it('keeps and replaces the extra json content (P-1)', function () {
     $followUp->save();
 
     $saved = app(SaveFollowUp::class)($followUp, followUpData(overrides: ['extra' => ['goals' => ' Helburuak ', 'empty' => '']]));
-    expect($saved->refresh()->extra)->toBe(['legacy' => 'x', 'goals' => 'Helburuak']);
+    $extra = (array) $saved->refresh()->extra;
+    ksort($extra); // MySQL reorders JSON object keys
+    expect($extra)->toBe(['goals' => 'Helburuak', 'legacy' => 'x']);
 });
 
 it('lets the tutor fill in, save and close a follow-up from the file tab (E9)', function () {

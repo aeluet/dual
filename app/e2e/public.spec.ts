@@ -31,12 +31,18 @@ test.describe('public screens', () => {
         await page.locator('#f-password').fill(PASSWORD);
         await page.locator('#f-password_confirmation').fill(PASSWORD);
         await page.locator('#f-password').press('Enter');
-        await expect(page.locator('[data-dashboard="student"]')).toBeVisible();
-        await expectNoSeriousA11yViolations(page, 'student start page after activation');
+        await expect(page).toHaveURL(/\/login$/);
+        await expectNoSeriousA11yViolations(page, 'login after activation');
 
-        // The link is single-use.
+        await page.locator('#f-email').fill(seedData().email);
+        await page.locator('#f-password').fill(PASSWORD);
+        await page.locator('#f-password').press('Enter');
+        await expect(page.locator('[data-dashboard="student"]')).toBeVisible();
+        await expectNoSeriousA11yViolations(page, 'new student start page');
+
+        // The link is single-use: back to the login with an error.
         await page.context().clearCookies();
-        const reused = await page.goto(url);
-        expect(reused?.status()).toBeGreaterThanOrEqual(400);
+        await page.goto(url);
+        await expect(page.locator('#f-password_confirmation')).toHaveCount(0);
     });
 });

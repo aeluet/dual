@@ -18,6 +18,7 @@ it('keeps the E7/E8 views CSP-safe (ADR-0004)', function () {
         'livewire/follow-ups/panel.blade.php',
         'components/form/textarea.blade.php',
         'home.blade.php',
+        'errors/minimal.blade.php',
         'livewire/dashboard/tutor-home.blade.php',
         'livewire/dashboard/student-home.blade.php',
         'livewire/dashboard/admin-home.blade.php',

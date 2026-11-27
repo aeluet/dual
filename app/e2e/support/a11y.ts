@@ -12,7 +12,7 @@ export async function expectNoSeriousA11yViolations(page: Page, label: string): 
     const report = serious
         .map((v) => `[${v.impact}] ${v.id}: ${v.help}\n` + v.nodes.slice(0, 5).map((n) => `    ${n.target.join(' ')} — ${n.failureSummary?.split('\n').join(' ')}`).join('\n'))
         .join('\n');
-    expect(serious, `axe on ${label}:\n${report}`).toEqual([]);
+    expect(report, `axe on ${label}`).toBe('');
 }
 
 /** No horizontal page scroll (SC 1.4.10, UX-07). */

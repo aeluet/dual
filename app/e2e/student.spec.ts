@@ -18,7 +18,9 @@ test.describe('student', () => {
         await expectNoSeriousA11yViolations(page, 'student file');
 
         expect((await page.goto('/placements'))?.status()).toBe(403);
-        expect((await page.goto(`/placements/${mikel}`))?.status()).toBe(403);
+        // Someone else's placement does not exist for the student (ADR-0017: 404, not 403).
+        expect((await page.goto(`/placements/${mikel}`))?.status()).toBe(404);
+        await expectNoSeriousA11yViolations(page, '404 page');
     });
 
     test('switches the interface to Spanish (UX-11)', async ({ page }) => {
