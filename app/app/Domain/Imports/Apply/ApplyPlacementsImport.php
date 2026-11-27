@@ -115,7 +115,7 @@ final class ApplyPlacementsImport
 
         $values = [
             'cycle_id' => (int) $payload['cycle_id'],
-            'company_id' => $company?->id ?? $placement->company_id,
+            'company_id' => $company !== null ? $company->id : $placement->company_id,
             'contract_type' => $data['contract_type'],
             'starts_on' => $data['starts_on'],
             'ends_on' => $data['ends_on'],

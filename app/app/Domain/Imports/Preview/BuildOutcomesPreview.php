@@ -71,7 +71,7 @@ final class BuildOutcomesPreview
         }
 
         if ($data['type'] === 'module') {
-            $seenModules[$data['number']] = true;
+            $seenModules[(int) $data['number']] = true;
             $module = $modules[$data['number']] ?? null;
             if ($module === null) {
                 return new RowVerdict($row->rowNo, ImportRowAction::Create, $payload, $row->issues);
@@ -85,7 +85,7 @@ final class BuildOutcomesPreview
             return new RowVerdict($row->rowNo, $same ? ImportRowAction::Unchanged : ImportRowAction::Update, $payload, $row->issues, Module::class, $module->id);
         }
 
-        $seenOutcomes[$data['module_number']][$data['number']] = true;
+        $seenOutcomes[(int) $data['module_number']][(int) $data['number']] = true;
         /** @var LearningOutcome|null $outcome */
         $outcome = ($modules[$data['module_number']] ?? null)?->learningOutcomes->firstWhere('number', $data['number']);
         if ($outcome === null) {

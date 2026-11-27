@@ -139,7 +139,7 @@ final class BuildPlacementsPreview
         // One student, one company per academic year (RF-IMP-05).
         $currentCif = $placement?->company?->cif;
         if ($placement !== null && $currentCif !== null && $data['cif'] !== null && $currentCif !== $data['cif']) {
-            $issues[] = Issue::warning('import_placements.warnings.other_company', ['company' => (string) $placement->company?->name]);
+            $issues[] = Issue::warning('import_placements.warnings.other_company', ['company' => (string) $placement->company->name]);
             $payload['flags']['other_company'] = $currentCif;
 
             return new RowVerdict($rowNo, ImportRowAction::Conflict, $payload, $issues, Placement::class, $placement->id);
