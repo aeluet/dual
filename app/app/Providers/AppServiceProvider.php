@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Domain\Catalog\Models\Cycle;
 use App\Domain\Catalog\Models\LearningOutcome;
 use App\Domain\Catalog\Models\Module;
 use App\Domain\Documents\Models\Document;
@@ -11,6 +12,7 @@ use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\Student;
 use App\Domain\Shared\Security\DniHasher;
 use App\Models\User;
+use App\Policies\CyclePolicy;
 use App\Policies\DocumentPolicy;
 use App\Policies\FollowUpPolicy;
 use App\Policies\ImportRunPolicy;
@@ -78,6 +80,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(FollowUp::class, FollowUpPolicy::class);
         Gate::policy(ImportRun::class, ImportRunPolicy::class);
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Cycle::class, CyclePolicy::class);
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());
     }
