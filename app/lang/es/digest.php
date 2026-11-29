@@ -2,10 +2,6 @@
 
 // E16 · RF-TAR-07: weekly digest and notification preferences.
 return [
-    'nav' => [
-        'preferences' => 'Avisos',
-    ],
-
     'mail' => [
         'subject' => 'Miguel Altuna DUAL: resumen de la semana (:week)',
         'greeting' => '¡Hola!',
@@ -18,10 +14,11 @@ return [
             'evaluations_pending' => 'Evaluaciones finales pendientes (incluidos los próximos :days días): :count',
         ],
         'action' => 'Abrir mis tareas',
-        'footer' => 'Este resumen se envía una vez por semana y solo si hay algo pendiente. Puedes desactivarlo en «Avisos» dentro de la aplicación.',
+        'footer' => 'Este resumen se envía una vez por semana y solo si hay algo pendiente. Puedes desactivarlo en «Mis tareas» › «Avisos por correo».',
     ],
 
     'preferences' => [
+        'link' => 'Avisos por correo',
         'title' => 'Avisos',
         'legend' => 'Avisos por correo electrónico',
         'weekly_digest' => 'Quiero recibir el resumen semanal',

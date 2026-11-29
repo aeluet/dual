@@ -1,9 +1,13 @@
 <div>
     <h1 class="text-2xl mb-4">{{ __('tasks.my.title') }}</h1>
 
-    <div class="flex items-center gap-2 min-h-11 mb-6">
-        <input type="checkbox" id="show-done" wire:model.live="showDone" class="size-5 accent-brand-navy">
-        <label for="show-done">{{ __('tasks.my.show_done') }}</label>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-6">
+        <div class="flex items-center gap-2 min-h-11">
+            <input type="checkbox" id="show-done" wire:model.live="showDone" class="size-5 accent-brand-navy">
+            <label for="show-done">{{ __('tasks.my.show_done') }}</label>
+        </div>
+        {{-- E16 · RF-TAR-07: weekly digest opt-out (ADR-0021). --}}
+        <a href="{{ route('tutor.digest.preferences') }}" class="inline-flex items-center gap-2 min-h-11" data-digest-link><x-icon name="mail" />{{ __('digest.preferences.link') }}</a>
     </div>
 
     @if ($groups->isEmpty())

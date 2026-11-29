@@ -2,10 +2,6 @@
 
 // E16 · RF-TAR-07: weekly digest and notification preferences.
 return [
-    'nav' => [
-        'preferences' => 'Jakinarazpenak',
-    ],
-
     'mail' => [
         'subject' => 'Miguel Altuna DUAL: astearen laburpena (:week)',
         'greeting' => 'Kaixo!',
@@ -18,10 +14,11 @@ return [
             'evaluations_pending' => 'Egiteko dauden azken ebaluazioak (hurrengo :days egunak barne): :count',
         ],
         'action' => 'Ireki nire zereginak',
-        'footer' => 'Laburpen hau astean behin bidaltzen da, egiteko zerbait dagoenean bakarrik. Aplikazioko «Jakinarazpenak» atalean desaktiba dezakezu.',
+        'footer' => 'Laburpen hau astean behin bidaltzen da, egiteko zerbait dagoenean bakarrik. «Nire zereginak» › «Posta elektronikoko abisuak» atalean desaktiba dezakezu.',
     ],
 
     'preferences' => [
+        'link' => 'Posta elektronikoko abisuak',
         'title' => 'Jakinarazpenak',
         'legend' => 'Posta elektronikoko abisuak',
         'weekly_digest' => 'Astearen laburpena jaso nahi dut',
