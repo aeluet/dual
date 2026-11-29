@@ -60,7 +60,7 @@ return [
     | epic by epic (E12: reflections).
     */
     'features' => [
-        'planning' => (bool) env('DUAL_FEATURE_PLANNING', false),
+        'planning' => (bool) env('DUAL_FEATURE_PLANNING', true),
         'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', true),
         'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', false),
         'purge' => (bool) env('DUAL_FEATURE_PURGE', false),

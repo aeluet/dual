@@ -2,13 +2,15 @@
 
 namespace App\Domain\FollowUps\Models;
 
+use App\Domain\Planning\Models\PlanOutcome;
 use Database\Factories\FollowUpOutcomeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Degree 1-5 of a plan learning outcome in a follow-up (RF-SEG-02). Used from Phase 2 (features.planning).
+ * Degree 1-5 of a plan learning outcome in a follow-up (RF-SEG-02). P-3: the degree is per IE (ADR-0019).
+ * Written by SaveFollowUpOutcomes, only for the IE of the active plan (RF-PLA-03).
  *
  * @property int $id
  * @property int $follow_up_id
@@ -34,5 +36,11 @@ class FollowUpOutcome extends Model
     public function followUp(): BelongsTo
     {
         return $this->belongsTo(FollowUp::class);
+    }
+
+    /** @return BelongsTo<PlanOutcome, $this> */
+    public function planOutcome(): BelongsTo
+    {
+        return $this->belongsTo(PlanOutcome::class);
     }
 }

@@ -29,6 +29,7 @@ function taskOf(Placement $placement, TaskType $type, ?int $sequence = null): Ta
 }
 
 it('generates the tasks when the placement becomes complete by assigning the tutor (RF-TAR-01)', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $placement = datedPlacement();
     expect(Task::query()->count())->toBe(0);
 
@@ -46,6 +47,7 @@ it('generates the tasks when the placement becomes complete by assigning the tut
 });
 
 it('does not generate the plan task in phase 1 but does when planning is on (A-3)', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $off = datedPlacement(User::factory()->tutor()->create());
     config(['dual.features.planning' => true]);
     app()->forgetInstance(TaskRules::class);
@@ -66,6 +68,7 @@ it('creates the 3 follow-ups linked to their tasks (A-10)', function () {
 });
 
 it('is idempotent when the event fires again', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $tutor = User::factory()->tutor()->create();
     $placement = datedPlacement($tutor);
 

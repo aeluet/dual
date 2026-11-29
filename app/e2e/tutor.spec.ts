@@ -27,7 +27,7 @@ test.describe('tutor', () => {
         const { sample } = seedData();
         await page.goto(`/placements/${sample}`);
         await expectNoSeriousA11yViolations(page, 'file · data');
-        for (const tab of ['follow_ups', 'reflections', 'documents', 'history']) {
+        for (const tab of ['plan', 'follow_ups', 'reflections', 'documents', 'history']) {
             await openTab(page, tab);
             await expectNoSeriousA11yViolations(page, `file · ${tab}`);
         }
@@ -62,6 +62,8 @@ test.describe('tutor', () => {
 
         // Tabs with the keyboard: focus the selected tab and move with the arrows.
         await page.locator('#placement-tab-data').focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator('#placement-tab-plan')).toBeFocused(); // E11: Plan comes first
         await page.keyboard.press('ArrowRight');
         await expect(page.locator('#placement-tab-follow_ups')).toBeFocused();
         await page.keyboard.press('Enter');

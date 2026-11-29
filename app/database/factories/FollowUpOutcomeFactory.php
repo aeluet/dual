@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\FollowUps\Models\FollowUpOutcome;
+use App\Domain\Planning\Models\PlanOutcome;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,7 +18,7 @@ class FollowUpOutcomeFactory extends Factory
     {
         return [
             'follow_up_id' => FollowUp::factory(),
-            'plan_outcome_id' => fake()->numberBetween(1, 1000),
+            'plan_outcome_id' => PlanOutcome::factory(),
             'degree' => fake()->numberBetween(1, 5),
         ];
     }
