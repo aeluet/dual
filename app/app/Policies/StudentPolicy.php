@@ -41,6 +41,12 @@ class StudentPolicy
         return $user->isAdmin();
     }
 
+    /** SEC-28 (E15, ADR-0024): export all the data of a student (rights of access). Admin only. */
+    public function export(User $user, Student $student): bool
+    {
+        return $user->isAdmin();
+    }
+
     public function delete(User $user, Student $student): bool
     {
         return false;

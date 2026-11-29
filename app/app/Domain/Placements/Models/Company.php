@@ -2,8 +2,10 @@
 
 namespace App\Domain\Placements\Models;
 
+use App\Domain\Placements\Exceptions\CompanyDeletionForbidden;
 use App\Domain\Shared\Normalizers\Cif;
 use App\Domain\Shared\Normalizers\CompanyName;
+use Carbon\CarbonImmutable;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +23,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $name_normalized
  * @property string|null $territory
  * @property bool $is_natural_person
+ * @property CarbonImmutable|null $pseudonymised_at
  */
 class Company extends Model
 {
@@ -35,7 +38,7 @@ class Company extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_natural_person' => 'boolean'];
+        return ['is_natural_person' => 'boolean', 'pseudonymised_at' => 'immutable_datetime'];
     }
 
     protected static function booted(): void
@@ -44,6 +47,11 @@ class Company extends Model
             $company->cif = Cif::normalize($company->cif);
             $company->is_natural_person = Cif::isNaturalPerson($company->cif);
             $company->name_normalized = CompanyName::normalize($company->name);
+        });
+
+        // RF-RET-04: companies are never deleted, not even through Eloquent (the FKs restrict it too).
+        static::deleting(function (): never {
+            throw new CompanyDeletionForbidden;
         });
     }
 

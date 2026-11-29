@@ -2,12 +2,10 @@
 
 namespace App\Domain\Placements\Observers;
 
-use App\Domain\Catalog\Models\AcademicYear;
 use App\Domain\Placements\Actions\ComputePurgeAfter;
 use App\Domain\Placements\Actions\ComputeStatus;
 use App\Domain\Placements\Actions\SyncCompleteness;
 use App\Domain\Placements\Models\Placement;
-use Carbon\CarbonImmutable;
 
 final class PlacementObserver
 {
@@ -25,9 +23,10 @@ final class PlacementObserver
     {
         $placement->status = $this->computeStatus->forPlacement($placement);
 
-        if ($placement->isDirty('academic_year_id') || $placement->purge_after === null) {
-            $endsOn = AcademicYear::query()->whereKey($placement->academic_year_id)->value('ends_on');
-            $placement->purge_after = ($this->computePurgeAfter)($endsOn !== null ? CarbonImmutable::parse($endsOn) : null);
+        // E15 (P-5): with the placement_end anchor a new ends_on also moves the date.
+        $anchorMoved = ComputePurgeAfter::anchor() === ComputePurgeAfter::ANCHOR_PLACEMENT_END && $placement->isDirty('ends_on');
+        if ($placement->isDirty('academic_year_id') || $anchorMoved || $placement->purge_after === null) {
+            $placement->purge_after = $this->computePurgeAfter->forPlacement($placement);
         }
     }
 

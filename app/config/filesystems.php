@@ -47,6 +47,15 @@ return [
             'visibility' => 'private',
         ],
 
+        // E15 · RF-INF-03: ZIPs of student reports, private, deleted on expiry (dual:prune-report-archives).
+        'archives' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/archives'),
+            'serve' => false,
+            'throw' => true,
+            'visibility' => 'private',
+        ],
+
         // Private disk for uploaded Excel files (spec §7, SEC-19).
         'imports' => [
             'driver' => 'local',

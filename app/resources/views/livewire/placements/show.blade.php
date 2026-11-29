@@ -27,6 +27,10 @@
 
             <livewire:placements.tutor-panel :placement="$placement" />
             <livewire:placements.instructor-panel :placement="$placement" />
+
+            @can('export', $placement->student)
+                <x-retention.student-export :student="$placement->student" />{{-- E15 · SEC-28, admin --}}
+            @endcan
         </x-tabs.panel>
 
         @isset($tabs['plan'])
