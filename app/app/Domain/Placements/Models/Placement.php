@@ -61,6 +61,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int|null $invitation_sent_by
  * @property CarbonImmutable|null $completed_at
  * @property CarbonImmutable|null $purge_after
+ * @property CarbonImmutable|null $purge_notified_at
  */
 #[ObservedBy(PlacementObserver::class)]
 class Placement extends Model
@@ -110,6 +111,7 @@ class Placement extends Model
             'invitation_sent_at' => 'immutable_datetime',
             'completed_at' => 'immutable_datetime',
             'purge_after' => 'immutable_date',
+            'purge_notified_at' => 'immutable_datetime',
         ];
     }
 

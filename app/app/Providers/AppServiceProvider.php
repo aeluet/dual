@@ -16,6 +16,8 @@ use App\Domain\Placements\Models\Student;
 use App\Domain\Planning\Models\IndividualPlan;
 use App\Domain\Planning\Models\PlanTemplate;
 use App\Domain\Reflections\Models\StudentReflection;
+use App\Domain\Retention\Models\PurgeRun;
+use App\Domain\Retention\Models\ReportArchive;
 use App\Domain\Shared\Security\DniHasher;
 use App\Http\Middleware\EnsureTwoFactorForAdmins;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -32,7 +34,9 @@ use App\Policies\LearningOutcomePolicy;
 use App\Policies\ModulePolicy;
 use App\Policies\PlacementPolicy;
 use App\Policies\PlanTemplatePolicy;
+use App\Policies\PurgeRunPolicy;
 use App\Policies\ReflectionPolicy;
+use App\Policies\ReportArchivePolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\UserPolicy;
 use App\Support\Boot\EnsureRequiredKeys;
@@ -105,6 +109,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(PlanTemplate::class, PlanTemplatePolicy::class);
         Gate::policy(Evaluation::class, EvaluationPolicy::class);
         Gate::policy(StudentReflection::class, ReflectionPolicy::class);
+        Gate::policy(ReportArchive::class, ReportArchivePolicy::class); // E15
+        Gate::policy(PurgeRun::class, PurgeRunPolicy::class); // E15
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());
     }

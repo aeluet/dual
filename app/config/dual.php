@@ -43,6 +43,41 @@ return [
     // Retention: purge_after = academic year ends_on + N years (RF-RET-01, A-7).
     'retention_years' => 2,
 
+    /*
+    | E15 · Retention and purge (RF-RET-*, ADR-0021). PENDING DPO (C-6, C-7, P-5): every value is the
+    | spec proposal. The real purge also needs features.purge = true and, the first time,
+    | `dual:purge --confirm-first-run`; without the flag only `dual:purge --dry-run` runs.
+    */
+    'retention' => [
+        // P-5: start of the 2 years. academic_year_end (spec) | placement_end (placement ends_on).
+        'anchor' => env('DUAL_RETENTION_ANCHOR', 'academic_year_end'),
+        // RF-RET-03: the admin is told this many days before; the purge waits as long after the notice.
+        'notice_days' => 30,
+        // RF-RET-05 / P-5: instructors left without placements. delete (spec) | keep.
+        'instructors' => env('DUAL_RETENTION_INSTRUCTORS', 'delete'),
+        // C-7: natural-person companies without placements. pseudonymise (spec) | keep.
+        'natural_person_companies' => env('DUAL_RETENTION_NATURAL_PERSON_COMPANIES', 'pseudonymise'),
+        // spec §7: import runs (rows with DNI) of student imports older than this are deleted.
+        'import_runs_months' => 36,
+        // SEC-28: the data export of a student includes their submitted reflections (art. 15 GDPR).
+        'export_includes_reflections' => (bool) env('DUAL_EXPORT_INCLUDES_REFLECTIONS', true),
+    ],
+
+    // RF-INF-03: ZIP of the student reports of a cycle/year, private disk, deleted after ttl_hours.
+    'report_archives' => [
+        'disk' => 'archives',
+        'ttl_hours' => 72,
+    ],
+
+    // RF-RET-06 / RNF-04 (ADR-0023, docs/backups.md): checked by `dual:backup-check`.
+    'backups' => [
+        'retention_days' => (int) env('DUAL_BACKUP_RETENTION_DAYS', 35),
+        'max_retention_days' => 35,
+        'encrypted' => (bool) env('DUAL_BACKUP_ENCRYPTED', false),
+        'last_restore_test' => env('DUAL_BACKUP_LAST_RESTORE_TEST'), // Y-m-d of the last restore test
+        'restore_test_max_days' => 92,                               // quarterly
+    ],
+
     // Deadline rules used by TaskRules (E8). Pending decision P-2.
     'tasks' => [
         'instructor' => ['from' => 'start', 'days' => 7],
