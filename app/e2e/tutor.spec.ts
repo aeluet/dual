@@ -27,7 +27,7 @@ test.describe('tutor', () => {
         const { sample } = seedData();
         await page.goto(`/placements/${sample}`);
         await expectNoSeriousA11yViolations(page, 'file · data');
-        for (const tab of ['follow_ups', 'documents', 'history']) {
+        for (const tab of ['follow_ups', 'reflections', 'documents', 'history']) {
             await openTab(page, tab);
             await expectNoSeriousA11yViolations(page, `file · ${tab}`);
         }
@@ -94,6 +94,29 @@ test.describe('tutor', () => {
         await page.keyboard.press('Escape');
         await expect(dialog).toBeHidden();
         await expect(move).toBeFocused();
+    });
+
+    test('reads and comments the student reflection; latest one next to the follow-up form (E12)', async ({ page }) => {
+        const { sample } = seedData();
+        await page.goto(`/placements/${sample}`);
+        await openTab(page, 'reflections');
+        const panel = page.locator('#placement-panel-reflections');
+        await expect(panel.getByText('Web orri baten formularioak egin ditut.')).toBeVisible();
+        await expectNoSeriousA11yViolations(page, 'file · reflections');
+
+        const comment = panel.locator('textarea[id^="f-comment-"]').first();
+        await comment.fill('Oso ondo, jarraitu horrela.');
+        await comment.locator('xpath=ancestor::form').locator('button[type=submit]').click();
+        await settle(page);
+        await expect(panel.getByText(/Iruzkina: /).first()).toBeVisible();
+
+        await openTab(page, 'follow_ups');
+        const followUps = page.locator('#placement-panel-follow_ups');
+        await followUps.locator('li').first().getByRole('button').first().click();
+        await expect(followUps.locator('[data-block="latest-reflection"]')).toBeVisible();
+        await expectNoSeriousA11yViolations(page, 'follow-up form with the latest reflection');
+        await page.setViewportSize({ width: 320, height: 700 });
+        await expectNoHorizontalScroll(page, 'follow-up + reflection 320px');
     });
 
     test('student access screen', async ({ page }) => {
