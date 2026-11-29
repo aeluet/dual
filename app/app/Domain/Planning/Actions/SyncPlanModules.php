@@ -3,6 +3,8 @@
 namespace App\Domain\Planning\Actions;
 
 use App\Domain\Catalog\Models\Module;
+use App\Domain\Evaluation\Enums\EvaluationStatus;
+use App\Domain\Evaluation\Models\EvaluationModuleGrade;
 use App\Domain\FollowUps\Models\FollowUpOutcome;
 use App\Domain\Planning\Exceptions\PlanChangeRejected;
 use App\Domain\Planning\Models\IndividualPlan;
@@ -15,7 +17,8 @@ use Illuminate\Support\Facades\DB;
  *  - only modules of the placement's cycle; an inactive module is accepted only if it was
  *    already in the plan (RF-CAT-02: deactivated, never deleted);
  *  - name and number are copied (snapshot, RF-CAT-05) when the module joins the plan;
- *  - a module whose IE already have degrees in a follow-up cannot leave the plan.
+ *  - a module whose IE already have degrees in a follow-up, or graded in the final evaluation (E13),
+ *    cannot leave the plan.
  */
 final class SyncPlanModules
 {
@@ -46,6 +49,12 @@ final class SyncPlanModules
                 if ($graded) {
                     throw PlanChangeRejected::hasDegrees($planModule->module_number_snapshot.' '.$planModule->module_name_snapshot);
                 }
+                // E13: rows of an open evaluation without a grade follow the plan; a graded one blocks it.
+                $evaluated = EvaluationModuleGrade::query()->where('plan_module_id', $planModule->id)->get();
+                if ($evaluated->contains(fn (EvaluationModuleGrade $g): bool => $g->outcome_grade !== null || $g->evaluation()->value('status') === EvaluationStatus::Closed->value)) {
+                    throw PlanChangeRejected::inEvaluation($planModule->module_number_snapshot.' '.$planModule->module_name_snapshot);
+                }
+                $evaluated->each(fn (EvaluationModuleGrade $g) => $g->delete());
                 $planModule->delete();
             }
 

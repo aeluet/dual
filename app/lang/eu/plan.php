@@ -99,6 +99,7 @@ return [
         'module_without_outcomes' => 'Modulu honek IE bat behar du gutxienez: :module.',
         'outcome_without_activities' => ':outcome IEak eginkizun bat behar du gutxienez.',
         'has_degrees' => ':item ezin da kendu: jarraipen batean baloratuta dago.',
+        'in_evaluation' => ':item ezin da kendu: azken ebaluazioan baloratuta dago.',
         'invalid_selection' => 'Aukeraketa ez da baliozkoa. Kargatu orria berriro.',
         'already_graded' => 'Plana jarraipen batean baloratu da dagoeneko; ezin da haren eduki osoa ordezkatu.',
         'other_cycle' => 'Iturburua beste ziklo batekoa da.',
@@ -154,5 +155,19 @@ return [
 
     'student_home' => [
         'link' => 'Ikusi nire banakako plana',
+    ],
+
+    // RF-PLA-08 · matrizea PDFan (eta E14 txostena).
+    'pdf' => [
+        'title' => 'Banakako plana · Jardueren plangintza',
+        'download' => 'Deskargatu matrizea (PDF)',
+        'rows' => 'Modulua / IE / eginkizuna',
+        'student' => 'Ikaslea',
+        'cycle' => 'Zikloa',
+        'company' => 'Enpresa',
+        'intro' => 'Jarraipenetako mailak (1–5) hilabeteka eta aurreikusitako eginkizunak',
+        'generated' => 'Sortze-data: :date',
+        'legend' => 'Legenda',
+        'planned' => 'aurreikusitako hilabetea',
     ],
 ];

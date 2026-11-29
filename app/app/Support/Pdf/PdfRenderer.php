@@ -32,7 +32,7 @@ final class PdfRenderer
         return [
             'font_dir' => $fontCache,
             'font_cache' => $fontCache,
-            'chroot' => [resource_path('fonts')],
+            'chroot' => [resource_path('fonts'), resource_path('images/brand')],
             'enable_remote' => false,
             'enable_php' => false,
             'enable_javascript' => false,

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Evaluation\Pdf;
 
+use App\Domain\Evaluation\Models\Evaluation;
 use App\Domain\Evaluation\Models\EvaluationCompetency;
 use App\Domain\Evaluation\Support\Contribution;
 use App\Domain\Evaluation\Support\GradeCalculator;
@@ -13,9 +14,10 @@ use Carbon\CarbonImmutable;
  * Everything the bilingual evaluation ficha prints (RF-EVA-01/07), already resolved: the view
  * `pdf.evaluation.ficha` only formats it. Grades are value objects (no floats in the view).
  *
- * E13 adds `fromEvaluation(Evaluation $e)` (placement → student/company/instructor in force/tutor,
- * module grades from evaluation_module_grades snapshots, competencies from evaluation_competency_grades).
- * `sample()` is the fictitious ficha of the S0-4 spike (/dev/pdf/evaluation-sample).
+ * `fromEvaluation()` (E13): placement → student / company / cycle / year, the instructor stored on the
+ * evaluation (in force on its date) and its tutor; modules from evaluation_module_grades (snapshots,
+ * plan order); competencies from evaluation_competency_grades in the ficha order; the stored
+ * computed grades (§8.4). `sample()` is the fictitious ficha of the S0-4 spike (/dev/pdf/evaluation-sample).
  */
 final readonly class EvaluationFicha
 {
@@ -43,6 +45,69 @@ final readonly class EvaluationFicha
         public ?CarbonImmutable $evaluatedOn = null,
         public bool $isSample = false,
     ) {}
+
+    public static function fromEvaluation(Evaluation $evaluation, ?GradeCalculator $calculator = null): self
+    {
+        $calculator ??= app(GradeCalculator::class);
+        $evaluation->loadMissing([
+            'placement.student', 'placement.company', 'placement.cycle', 'placement.academicYear',
+            'instructor', 'tutor', 'moduleGrades', 'competencyGrades',
+        ]);
+        $placement = $evaluation->placement;
+        $student = $placement->student;
+
+        $grades = $evaluation->competencyGrades->keyBy('evaluation_competency_id');
+        $competencies = [];
+        foreach (EvaluationCompetency::query()->ordered()->get() as $competency) {
+            $competencies[] = ['competency' => $competency, 'grade' => $grades->get($competency->id)?->grade];
+        }
+
+        $modules = [];
+        foreach ($evaluation->moduleGrades as $row) {
+            $modules[] = [
+                'number' => $row->module_number_snapshot,
+                'name' => $row->module_name_snapshot,
+                'outcome' => $row->outcome_grade,
+                'company' => $row->company_grade,
+                'contribution' => $row->module_contribution,
+            ];
+        }
+
+        $instructor = $evaluation->instructor;
+        $tutor = $evaluation->tutor;
+
+        return new self(
+            cycleName: $placement->cycle->name_eu,
+            cycleLevel: $placement->cycle->level->value,
+            academicYear: $placement->academicYear->code,
+            studentFirstName: $student->first_name,
+            studentLastNames: trim($student->last_name_1.' '.($student->last_name_2 ?? '')),
+            studentDni: $student->dni,
+            companyName: $placement->company !== null ? $placement->company->name : '',
+            instructor: [
+                'full_name' => $instructor !== null ? $instructor->full_name : '',
+                'phone' => $instructor?->phone,
+                'email' => $instructor?->email,
+            ],
+            tutor: [
+                'full_name' => $tutor !== null ? $tutor->name : '',
+                'phone' => (string) config('dual.centre.phone') ?: null,
+                'email' => $tutor?->email,
+            ],
+            competencies: $competencies,
+            competencyAverage: $evaluation->competency_avg,
+            modules: $modules,
+            rules: $calculator->rules(),
+            globalComment: $evaluation->global_comment,
+            evaluatedOn: $evaluation->evaluated_on,
+        );
+    }
+
+    /** File name of the printable ficha, without personal data: ebaluazio-fitxa-<placement>.pdf */
+    public static function fileName(Evaluation $evaluation): string
+    {
+        return 'ebaluazio-fitxa-'.$evaluation->placement_id.'.pdf';
+    }
 
     /** Fictitious data (with ñ and accents on purpose) for the PDF spike. */
     public static function sample(?GradeCalculator $calculator = null): self

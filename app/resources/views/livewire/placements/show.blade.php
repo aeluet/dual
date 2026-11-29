@@ -13,6 +13,12 @@
         <livewire:placements.status-badge :placement="$placement" />
     </header>
 
+    @if (config('dual.features.evaluation'))
+        @can('generateReport', $placement)
+            <livewire:reports.generate :placement="$placement" />{{-- E14 (RF-INF-01), admin and own tutor --}}
+        @endcan
+    @endif
+
     <x-tabs id="placement" :tabs="$tabs" :active="$activeTab" :label="__('placements.tabs.label')">
         <x-tabs.panel tabs="placement" name="data" :active="$activeTab === 'data'">
             <livewire:placements.details :placement="$placement" />
@@ -43,7 +49,7 @@
 
         @isset($tabs['evaluation'])
             <x-tabs.panel tabs="placement" name="evaluation" :active="$activeTab === 'evaluation'">
-                <div class="card" role="status"><p>{{ __('placement_file.empty.evaluation') }}</p></div>
+                <livewire:evaluation.form :placement="$placement" />
             </x-tabs.panel>
         @endisset
 

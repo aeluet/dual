@@ -62,7 +62,7 @@ return [
     'features' => [
         'planning' => (bool) env('DUAL_FEATURE_PLANNING', true),
         'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', true),
-        'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', false),
+        'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', true),
         'purge' => (bool) env('DUAL_FEATURE_PURGE', false),
     ],
 

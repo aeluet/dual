@@ -2,6 +2,8 @@
 
 namespace App\Domain\Placements\Actions;
 
+use App\Domain\Evaluation\Enums\EvaluationStatus;
+use App\Domain\Evaluation\Models\Evaluation;
 use App\Domain\Placements\Enums\PlacementStatus;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Support\StatusFacts;
@@ -68,10 +70,16 @@ final class ComputeStatus
 
     /**
      * Facts of a stored placement. E11: planActive = its individual plan is active (only
-     * looked up with features.planning on). E13 extends StatusFacts with the evaluation here.
+     * looked up with features.planning on). E13: the final evaluation counts as completed when it
+     * is completed or closed (§8.3 "evaluación completada"), and closes the placement when closed.
      */
     public function forPlacement(Placement $placement, ?CarbonInterface $today = null): PlacementStatus
     {
+        $evaluation = $placement->exists
+            ? Evaluation::query()->where('placement_id', $placement->id)->value('status')
+            : null;
+        $evaluation = $evaluation instanceof EvaluationStatus ? $evaluation : EvaluationStatus::tryFrom((string) $evaluation);
+
         $facts = new StatusFacts(
             startsOn: $placement->starts_on,
             endsOn: $placement->ends_on,
@@ -80,6 +88,8 @@ final class ComputeStatus
                 ->where('placement_id', $placement->id)
                 ->where('status', PlanStatus::Active->value)
                 ->exists(),
+            evaluationCompleted: $evaluation === EvaluationStatus::Completed || $evaluation === EvaluationStatus::Closed,
+            evaluationClosed: $evaluation === EvaluationStatus::Closed,
         );
 
         return $this($facts, $today ?? CarbonImmutable::today());

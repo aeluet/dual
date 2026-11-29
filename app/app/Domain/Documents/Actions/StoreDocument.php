@@ -85,6 +85,58 @@ final class StoreDocument
         return $document;
     }
 
+    /**
+     * E14: stores a file the app generated itself (the student PDF report), never an upload: no
+     * content sniffing, same private disk, UUID name and versioning. Only generated types are accepted.
+     */
+    public function storeGenerated(Placement $placement, DocumentType $type, string $contents, string $displayName, string $mime, User $by): Document
+    {
+        if (! $type->isGenerated()) {
+            throw new \InvalidArgumentException("{$type->value} documents are uploaded, not generated.");
+        }
+
+        $disk = (string) config('dual.documents.disk', 'documents');
+        $extension = strtolower(pathinfo($displayName, PATHINFO_EXTENSION)) ?: 'pdf';
+        $path = $placement->id.'/'.Str::uuid()->toString().'.'.$extension;
+
+        Storage::disk($disk)->put($path, $contents);
+
+        try {
+            $document = DB::transaction(function () use ($placement, $type, $contents, $displayName, $mime, $by, $disk, $path): Document {
+                $version = (int) Document::query()
+                    ->where('placement_id', $placement->id)
+                    ->where('type', $type->value)
+                    ->lockForUpdate()
+                    ->max('version');
+
+                return Document::query()->create([
+                    'placement_id' => $placement->id,
+                    'type' => $type,
+                    'disk' => $disk,
+                    'path' => $path,
+                    'original_name' => Str::limit($displayName, 200, ''),
+                    'mime' => $mime,
+                    'size' => strlen($contents),
+                    'version' => $version + 1,
+                    'uploaded_by' => $by->id,
+                ]);
+            });
+        } catch (Throwable $e) {
+            Storage::disk($disk)->delete($path);
+
+            throw $e;
+        }
+
+        SecurityLog::event('document_generated', [
+            'document_id' => $document->id,
+            'placement_id' => $placement->id,
+            'type' => $type->value,
+            'version' => $document->version,
+        ]);
+
+        return $document;
+    }
+
     private function displayName(UploadedFile $file): string
     {
         $name = basename(str_replace('\\', '/', $file->getClientOriginalName()));

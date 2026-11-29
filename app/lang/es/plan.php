@@ -99,6 +99,7 @@ return [
         'module_without_outcomes' => 'Este módulo necesita al menos un IE: :module.',
         'outcome_without_activities' => 'El :outcome necesita al menos una actividad.',
         'has_degrees' => 'No se puede quitar :item: está valorado en un seguimiento.',
+        'in_evaluation' => 'No se puede quitar :item: ya tiene nota en la evaluación final.',
         'invalid_selection' => 'La selección no es válida. Vuelve a cargar la página.',
         'already_graded' => 'El plan ya se ha valorado en un seguimiento; no se puede sustituir todo su contenido.',
         'other_cycle' => 'El origen es de otro ciclo.',
@@ -154,5 +155,19 @@ return [
 
     'student_home' => [
         'link' => 'Ver mi plan individual',
+    ],
+
+    // RF-PLA-08 · matriz en PDF (y el informe de E14).
+    'pdf' => [
+        'title' => 'Plan individual · Planificación de actividades',
+        'download' => 'Descargar la matriz (PDF)',
+        'rows' => 'Módulo / IE / actividad',
+        'student' => 'Alumno/a',
+        'cycle' => 'Ciclo',
+        'company' => 'Empresa',
+        'intro' => 'Grados de los seguimientos (1–5) por mes y actividades previstas',
+        'generated' => 'Fecha de generación: :date',
+        'legend' => 'Leyenda',
+        'planned' => 'mes previsto',
     ],
 ];

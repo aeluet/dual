@@ -15,6 +15,8 @@ return [
     'errors_summary' => '{1} Errore bat dago inprimakian:|[2,*] :count errore daude inprimakian:',
     'footer' => [
         'institution' => 'CIFP Miguel Altuna LHII · Agirrebide 2, 20570 Bergara',
+        'eusko_jaurlaritza' => 'Eusko Jaurlaritza, Hezkuntza Saila',
+        'fp_euskadi' => 'FP Euskadi, Lanbide Heziketa',
     ],
     'session' => [
         'title' => 'Saioa amaitzear dago',

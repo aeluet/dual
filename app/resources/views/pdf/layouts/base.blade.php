@@ -45,9 +45,12 @@
         /* Institutional header (spec §11.3): logos of the evaluation template + centre address. */
         .pdf-header { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
         .pdf-header td { vertical-align: middle; padding: 0; }
-        .logo-placeholder { border: 0.4mm dashed #5B6B80; color: #5B6B80; font-size: 7pt; text-align: center; width: 38mm; height: 13mm; padding-top: 4mm; }
+        .pdf-header img { vertical-align: middle; }
+        .pdf-header .logo-gov { height: 14mm; }
+        .pdf-header .logo-fp { height: 13mm; margin-left: 2mm; }
+        .pdf-header .logo-centre { height: 14mm; }
         .pdf-header .centre { text-align: right; font-size: 8pt; color: #5B6B80; }
-        .pdf-header .centre .name { color: #193C6A; font-weight: bold; font-size: 10pt; }
+        .pdf-header .centre .name { color: #193C6A; font-weight: bold; }
 
         /* Fixed footer on every page. */
         .pdf-footer { position: fixed; bottom: -11mm; left: 0; right: 0; height: 8mm; font-size: 7.5pt; color: #5B6B80; border-top: 0.3mm solid #D3E2EE; padding-top: 1.5mm; }
@@ -61,6 +64,16 @@
         table.grid .value { font-size: 10pt; }
         .section-title { background: #193C6A; color: #FFFFFF; font-weight: bold; padding: 1.2mm 1.5mm; }
         .sample-banner { border: 0.4mm solid #965700; color: #965700; text-align: center; font-weight: bold; padding: 1mm; margin-bottom: 2mm; }
+
+        /* Planning matrix (pdf/partials/plan-matrix-table): degree = number + colour, never colour alone. */
+        table.matrix th, table.matrix td { font-size: 7.5pt; padding: 0.8mm 1mm; }
+        table.matrix .module-row td { background: #EEF6FB; color: #193C6A; font-weight: bold; font-size: 8.5pt; }
+        table.matrix .activity { padding-left: 4mm; color: #5B6B80; }
+        table.matrix .deg { font-weight: bold; font-size: 8.5pt; }
+        table.matrix .deg-bad { background: #FBECEB; color: #B03A36; }
+        table.matrix .deg-warn { background: #FDF3E3; color: #965700; }
+        table.matrix .deg-good { background: #E8F5EC; color: #1E6B3A; }
+        table.matrix .planned { background: #EEF6FB; color: #193C6A; font-weight: bold; }
 
         @yield('styles')
     </style>

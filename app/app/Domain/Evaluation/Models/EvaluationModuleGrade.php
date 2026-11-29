@@ -7,6 +7,7 @@ use App\Domain\Evaluation\Casts\ContributionCast;
 use App\Domain\Evaluation\Casts\GradeCast;
 use App\Domain\Evaluation\Support\Contribution;
 use App\Domain\Evaluation\Support\FrozenWhenEvaluationClosed;
+use App\Domain\Planning\Models\PlanModule;
 use App\Domain\Shared\ValueObjects\Grade;
 use Database\Factories\EvaluationModuleGradeFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -57,6 +58,12 @@ class EvaluationModuleGrade extends Model
     public function evaluation(): BelongsTo
     {
         return $this->belongsTo(Evaluation::class);
+    }
+
+    /** @return BelongsTo<PlanModule, $this> The plan module graded (E11; RF-EVA-02: modules of the plan). */
+    public function planModule(): BelongsTo
+    {
+        return $this->belongsTo(PlanModule::class);
     }
 
     /** @return BelongsTo<Module, $this> */
