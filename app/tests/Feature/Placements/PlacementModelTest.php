@@ -70,6 +70,7 @@ it('computes purge_after from the academic year end (A-7)', function () {
 });
 
 it('derives the status on save (A-4, A-3)', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $this->travelTo('2026-11-27');
     $placement = Placement::factory()->create(['starts_on' => '2026-09-01', 'ends_on' => '2027-06-30']);
     expect($placement->status)->toBe(PlacementStatus::InProgress);

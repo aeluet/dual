@@ -168,6 +168,7 @@ it('a manual withdrawal sets status baja', function () {
 });
 
 it('refreshes statuses that moved with the dates (dual:refresh-statuses)', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $this->travelTo(CarbonImmutable::parse('2026-08-01'));
     $placement = Placement::factory()->create(['starts_on' => '2026-09-01', 'ends_on' => '2027-06-30']);
     expect($placement->fresh()->status)->toBe(PlacementStatus::PendingStart);

@@ -24,6 +24,7 @@ it('builds the menu by role from config/navigation (UX-02)', function () {
 });
 
 it('hides menu entries whose feature flag is off', function () {
+    config(['dual.features.planning' => false]);
     config(['navigation.test' => [['key' => 'plan', 'route' => 'home', 'label' => 'nav.home', 'roles' => ['tutor'], 'feature' => 'planning']]]);
     $tutor = User::factory()->tutor()->create();
 

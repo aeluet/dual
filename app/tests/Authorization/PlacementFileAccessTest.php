@@ -66,8 +66,9 @@ it('shows each tab only to whom §3 allows (C-10)', function (string $role, bool
     }
 })->with([
     'admin: administrative only' => ['admin', false, ['data', 'documents', 'history'], ['follow_ups', 'plan', 'reflections', 'evaluation']],
-    'own tutor' => ['tutor', true, ['data', 'follow_ups', 'documents', 'history'], ['plan', 'reflections', 'evaluation']],
-    'student' => ['student', true, ['data', 'documents'], ['follow_ups', 'history', 'plan']],
+    // E11: features.planning is on by default; the plan is the own tutor's (edit) and the student's (read only).
+    'own tutor' => ['tutor', true, ['data', 'plan', 'follow_ups', 'documents', 'history'], ['reflections', 'evaluation']],
+    'student' => ['student', true, ['data', 'plan', 'documents'], ['follow_ups', 'history']],
 ]);
 
 it('shows the planning/evaluation tabs only when their phase flag is on (ADR-10)', function () {

@@ -13,6 +13,7 @@ use App\Domain\Placements\Enums\Modality;
 use App\Domain\Placements\Enums\PlacementSource;
 use App\Domain\Placements\Enums\PlacementStatus;
 use App\Domain\Placements\Observers\PlacementObserver;
+use App\Domain\Planning\Models\IndividualPlan;
 use App\Domain\Tasks\Models\Task;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -243,6 +244,12 @@ class Placement extends Model
     public function followUps(): HasMany
     {
         return $this->hasMany(FollowUp::class)->orderBy('sequence');
+    }
+
+    /** @return HasOne<IndividualPlan, $this> Individual plan (E11, RF-PLA-*). */
+    public function plan(): HasOne
+    {
+        return $this->hasOne(IndividualPlan::class);
     }
 
     /** @return HasMany<Invitation, $this> */

@@ -46,7 +46,7 @@ return [
     | Phase switches (ADR-10, A-3). Phase 1 ships with all of them off.
     */
     'features' => [
-        'planning' => (bool) env('DUAL_FEATURE_PLANNING', false),
+        'planning' => (bool) env('DUAL_FEATURE_PLANNING', true),
         'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', false),
         'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', false),
         'purge' => (bool) env('DUAL_FEATURE_PURGE', false),

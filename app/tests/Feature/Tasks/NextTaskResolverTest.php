@@ -19,6 +19,7 @@ function nextTaskPlacements(int $count): array
 }
 
 it('returns the earliest pending task of a placement', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     [$placement] = nextTaskPlacements(1);
     $resolver = app(NextTaskResolver::class);
 

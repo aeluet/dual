@@ -9,6 +9,8 @@ use App\Domain\Placements\Enums\InvitationStatus;
 use App\Domain\Placements\Enums\PlacementStatus;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\PlacementInstructor;
+use App\Domain\Planning\Enums\PlanStatus;
+use App\Domain\Planning\Models\IndividualPlan;
 use App\Domain\Tasks\Enums\TaskStatus;
 use App\Domain\Tasks\Enums\TaskType;
 use App\Domain\Tasks\Models\Task;
@@ -26,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  *  - pending tasks are assigned to the current tutor;
  *  - the 3 follow_ups rows are created and linked to their task (the date lives on the task, A-10);
  *  - tasks whose action is already done (instructor assigned, documents uploaded, access sent,
- *    follow-up closed) are closed straight away.
+ *    follow-up closed, plan active) are closed straight away.
  */
 final class SyncPlacementTasks
 {
@@ -121,6 +123,15 @@ final class SyncPlacementTasks
 
         if ($placement->invitation_status !== InvitationStatus::None) {
             ($this->completeTask)($placement, TaskType::SendAccess);
+        }
+
+        // E11: the plan task of a placement whose plan was activated before the task existed (A-3).
+        $activePlan = IndividualPlan::query()
+            ->where('placement_id', $placement->id)
+            ->where('status', PlanStatus::Active->value)
+            ->first();
+        if ($activePlan !== null) {
+            ($this->completeTask)($placement, TaskType::Plan, null, $activePlan);
         }
 
         FollowUp::query()

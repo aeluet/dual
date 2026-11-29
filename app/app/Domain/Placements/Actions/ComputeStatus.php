@@ -5,6 +5,8 @@ namespace App\Domain\Placements\Actions;
 use App\Domain\Placements\Enums\PlacementStatus;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Support\StatusFacts;
+use App\Domain\Planning\Enums\PlanStatus;
+use App\Domain\Planning\Models\IndividualPlan;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -15,7 +17,8 @@ use Carbon\CarbonInterface;
  *   baja > cerrado > pendiente_inicio > evaluacion_pendiente > plan_pendiente > en_curso
  *
  * With features.planning = false (Phase 1) there is no plan, so
- * plan_pendiente is skipped and a started placement is en_curso (A-3).
+ * plan_pendiente is skipped and a started placement is en_curso (A-3). With it on (E11),
+ * a started placement stays plan_pendiente until its individual plan is active.
  */
 final class ComputeStatus
 {
@@ -64,7 +67,8 @@ final class ComputeStatus
     }
 
     /**
-     * Phase 1: there are no plans or evaluations yet; E11/E13 extend StatusFacts here.
+     * Facts of a stored placement. E11: planActive = its individual plan is active (only
+     * looked up with features.planning on). E13 extends StatusFacts with the evaluation here.
      */
     public function forPlacement(Placement $placement, ?CarbonInterface $today = null): PlacementStatus
     {
@@ -72,6 +76,10 @@ final class ComputeStatus
             startsOn: $placement->starts_on,
             endsOn: $placement->ends_on,
             withdrawn: $placement->withdrawn_on !== null || $placement->status === PlacementStatus::Withdrawn,
+            planActive: $this->planningEnabled && $placement->exists && IndividualPlan::query()
+                ->where('placement_id', $placement->id)
+                ->where('status', PlanStatus::Active->value)
+                ->exists(),
         );
 
         return $this($facts, $today ?? CarbonImmutable::today());

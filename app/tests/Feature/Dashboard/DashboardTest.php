@@ -25,6 +25,7 @@ function dashPlacement(?User $tutor, string $firstName, array $attributes = []):
 beforeEach(fn () => $this->travelTo(CarbonImmutable::parse('2026-01-20 09:00')));
 
 it('gives the tutor counters, checklist, students and the access / instructor lists (RF-DSH-01)', function () {
+    config(['dual.features.planning' => false]); // Phase-1 behaviour (A-3); Phase 2: tests/Feature/Planning
     $tutor = User::factory()->tutor()->create();
     $ane = dashPlacement($tutor, 'Ane');
     dashPlacement($tutor, 'Mikel');
