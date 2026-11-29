@@ -13,6 +13,7 @@ use App\Domain\Placements\Models\Company;
 use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\Student;
+use App\Domain\Reflections\Models\StudentReflection;
 use App\Domain\Shared\Security\DniHasher;
 use App\Http\Middleware\EnsureTwoFactorForAdmins;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -27,6 +28,7 @@ use App\Policies\InstructorPolicy;
 use App\Policies\LearningOutcomePolicy;
 use App\Policies\ModulePolicy;
 use App\Policies\PlacementPolicy;
+use App\Policies\ReflectionPolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\UserPolicy;
 use App\Support\Boot\EnsureRequiredKeys;
@@ -96,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(Instructor::class, InstructorPolicy::class);
         Gate::policy(Evaluation::class, EvaluationPolicy::class);
+        Gate::policy(StudentReflection::class, ReflectionPolicy::class);
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());
     }

@@ -17,4 +17,7 @@ enum TaskType: string
     case Evaluation = 'evaluation';
     case Report = 'report';
     case SendAccess = 'send_access';
+    // E12: the student asked to talk to the tutor in a monthly reflection (RF-REF-02).
+    // sequence = month number (1-12); source = the StudentReflection. Closed by the tutor's comment.
+    case ReflectionMeeting = 'reflection_meeting';
 }

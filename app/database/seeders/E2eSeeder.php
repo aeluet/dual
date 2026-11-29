@@ -20,6 +20,8 @@ use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\PlacementTutor;
 use App\Domain\Placements\Models\Student;
 use App\Domain\Placements\Support\InstructorData;
+use App\Domain\Reflections\Models\StudentReflection;
+use App\Domain\Reflections\Support\ReflectionMonths;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -73,6 +75,19 @@ class E2eSeeder extends Seeder
         // The DevSeeder student gets an instructor in force since the start of the year.
         $sample = Placement::query()->whereHas('student', fn ($q) => $q->where('user_id', User::query()->where('email', 'ikaslea@dual.test')->value('id')))->firstOrFail();
         app(ChangeInstructor::class)($sample, new InstructorData('Miren', 'Instruktorea Etxeberria', '943 000 000', 'miren@adibide.test', 'Garapen arduraduna'), $tutor, $year->starts_on);
+
+        // E12: a submitted reflection of last month for the sample student (tutor tab, RF-SEG-03).
+        $lastMonth = ReflectionMonths::of(CarbonImmutable::now()->startOfMonth()->subMonth());
+        if (ReflectionMonths::belongsTo($sample, $lastMonth)) {
+            $reflection = StudentReflection::query()->firstOrNew(['placement_id' => $sample->id, 'month' => $lastMonth]);
+            $reflection->fill([
+                'answers' => ['done' => 'Web orri baten formularioak egin ditut.', 'learned' => 'Laravel eta Livewire.', 'difficulties' => 'Proben idazketa.'],
+                'rating' => 4,
+                'wants_meeting' => false,
+            ]);
+            $reflection->submitted_at = CarbonImmutable::now()->startOfMonth()->subDays(3);
+            $reflection->save();
+        }
 
         $mikel = $this->placement('11111111H', 'Mikel', 'Lasa', $wag, $year, $company, $tutor, Modality::Orokorra);
 

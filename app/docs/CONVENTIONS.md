@@ -62,7 +62,7 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 - All UI text through `__('file.key')`; default locale `eu`, also `es`. Every key in **both** `lang/eu/` and `lang/es/` (CI: `composer lang:check`).
 - Files owned by each epic (create them; do not put your keys in someone else's file):
   - shared vocab already created by E1: `ui`, `nav`, `auth`, `identity`, `legal`, `home`, `placements` (statuses, modalities, missing, tabs), `catalog` (levels, alias sources), `imports` (kinds, row actions/statuses), `documents` (types), `tasks` (types, statuses, state), `follow_ups` (types, statuses), `validation`.
-  - E2 → `catalog.php` (add top-level groups, e.g. `'cycles' => [...]`, `'outcomes' => [...]`); E3 → `import_placements.php`; E4 → `import_calendar.php`; E5 → `placement_file.php` + `students.php`; E6 → `tutors.php`; E7 → `invitations.php`; E8 → `documents.php`/`tasks.php` (append new top-level groups at the end); E9 → `follow_ups.php` (append); E10 → `dashboard.php`.
+  - E2 → `catalog.php` (add top-level groups, e.g. `'cycles' => [...]`, `'outcomes' => [...]`); E3 → `import_placements.php`; E4 → `import_calendar.php`; E5 → `placement_file.php` + `students.php`; E6 → `tutors.php`; E7 → `invitations.php`; E8 → `documents.php`/`tasks.php` (append new top-level groups at the end); E9 → `follow_ups.php` (append); E10 → `dashboard.php`; E12 → `reflections.php`.
   - Menu labels: add them to your own file (`'nav' => [...]` group), not to `nav.php`.
 - Catalogue texts (modules, IE) are Basque only: render them with `lang="eu"` (`Column::lang('eu')` in tables).
 - Dates/decimals: `format_date()`, `format_datetime()`, `format_decimal()`, `Format::tenths()` (grades in integer tenths).
@@ -101,6 +101,7 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 | Files | disks `documents`, `imports` (private) ; limits in `config('dual.documents')`, `config('dual.imports')` | E2–E4, E8 |
 | PDF (ADR-0007) | `App\Support\Pdf\PdfRenderer::render/download/inline(new PdfDocument(view, data, title, lang, orientation))`; views extend `pdf.layouts.base`; `<x-pdf.bilingual key>` | E13 ficha, E14 report, plan matrix |
 | Grades (E13) | `Domain\Shared\ValueObjects\Grade` (tenths), `Domain\Evaluation\Support\GradeCalculator` (§8.4, C-11 via `dual.grading.contribution_mode`) | E13, E14 |
+| Reflections (E12) | `Reflections\Support\ReflectionMonths` (months, `isEditable`, `state`, `label`), `SaveReflection`, `CommentReflection`; `<livewire:reflections.latest :placement-id>` (RF-SEG-03), `<livewire:reflections.current-month :placement>` (RF-DSH-02); `TaskType::ReflectionMeeting` (ADR-0018) | E11 follow-up form, E14 report |
 | Config | `config('dual.*')`: grading, tasks, invitation_ttl_days, reminder_days_before, retention_years, features, security, formats | all |
 
 ## 8. UI components

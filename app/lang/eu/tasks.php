@@ -9,6 +9,7 @@ return [
         'evaluation' => 'Azken ebaluazioa',
         'report' => 'PDF txostena',
         'send_access' => 'Bidali sarbidea ikasleari',
+        'reflection_meeting' => 'Ikaslearekin hitz egin bere hausnarketaz',
     ],
     'statuses' => ['pending' => 'Egiteko', 'done' => 'Eginda', 'cancelled' => 'Bertan behera'],
     'state' => [
@@ -22,6 +23,7 @@ return [
     // E8
     'labels' => [
         'follow_up' => ':n/:total jarraipena',
+        'reflection_meeting' => ':Month hausnarketa: ikaslearekin hitz egin',
     ],
     'next' => [
         'column' => 'Hurrengo zeregina',
