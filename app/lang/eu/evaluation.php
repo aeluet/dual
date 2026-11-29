@@ -63,7 +63,6 @@ return [
         'date' => 'Data',
         'instructor_signature' => 'Enpresako instruktorea',
         'tutor_signature' => 'Ikastetxeko tutorea',
-        'logo_placeholder' => 'Logoa',
         'page' => 'Orria',
         'sample' => 'ADIBIDEA · datu fiktizioak',
         'not_graded' => '—',

@@ -63,7 +63,6 @@ return [
         'date' => 'Fecha',
         'instructor_signature' => 'Persona instructora de la empresa',
         'tutor_signature' => 'Persona tutora del centro',
-        'logo_placeholder' => 'Logo',
         'page' => 'Página',
         'sample' => 'EJEMPLO · datos ficticios',
         'not_graded' => '—',

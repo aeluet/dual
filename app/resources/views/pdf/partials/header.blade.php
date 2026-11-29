@@ -1,19 +1,19 @@
 {{--
-    Institutional header (spec §11.3). The official ficha shows two logos (Eusko Jaurlaritza /
-    FP Euskadi on the left, the centre on the right). The image files are not in the repository yet:
-    a dashed text placeholder keeps their place. When they arrive, put them in resources/images/pdf/,
-    add that folder to the chroot of PdfRenderer and replace each placeholder with
-    <img src="{{ resource_path('images/pdf/<file>.png') }}" alt="…">.
+    Institutional header (spec §11.3), as in the official ficha: Eusko Jaurlaritza and FP Euskadi
+    on the left, the centre logo on the right, then the centre name and address (selectable text).
+    Images are local files under resources/images/brand (in the dompdf chroot, ADR-0007); no remote URLs.
 --}}
 @php($centre = config('dual.centre'))
+@php($brand = resource_path('images/brand'))
 <table class="pdf-header">
     <tr>
-        <td width="42mm"><div class="logo-placeholder">Eusko Jaurlaritza · FP Euskadi<br>[{{ __('evaluation.pdf.logo_placeholder', [], 'eu') }} / {{ __('evaluation.pdf.logo_placeholder', [], 'es') }}]</div></td>
-        <td width="42mm"><div class="logo-placeholder">{{ $centre['name'] }}<br>[{{ __('evaluation.pdf.logo_placeholder', [], 'eu') }} / {{ __('evaluation.pdf.logo_placeholder', [], 'es') }}]</div></td>
+        <td width="55%">
+            <img class="logo-gov" src="{{ $brand }}/eusko-jaurlaritza.png" alt="Eusko Jaurlaritza / Gobierno Vasco">
+            <img class="logo-fp" src="{{ $brand }}/fp-euskadi.png" alt="FP Euskadi">
+        </td>
         <td class="centre">
-            <div class="name">{{ $centre['name'] }}</div>
-            <div>{{ $centre['address'] }} · {{ $centre['postal_code'] }} {{ $centre['city'] }}</div>
-            <div>{{ $centre['phone'] }}</div>
+            <img class="logo-centre" src="{{ $brand }}/logo-color.png" alt="{{ $centre['name'] }}"><br>
+            <span class="name">{{ $centre['name'] }}</span> · {{ $centre['address'] }} · {{ $centre['postal_code'] }} {{ $centre['city'] }}@if ($centre['phone']) · {{ $centre['phone'] }}@endif
         </td>
     </tr>
 </table>

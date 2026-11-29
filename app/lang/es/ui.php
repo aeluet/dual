@@ -15,6 +15,8 @@ return [
     'errors_summary' => '{1} Hay un error en el formulario:|[2,*] Hay :count errores en el formulario:',
     'footer' => [
         'institution' => 'CIFP Miguel Altuna LHII · Agirrebide 2, 20570 Bergara',
+        'eusko_jaurlaritza' => 'Gobierno Vasco, Departamento de Educación',
+        'fp_euskadi' => 'FP Euskadi, Formación Profesional',
     ],
     'session' => [
         'title' => 'La sesión va a caducar',
