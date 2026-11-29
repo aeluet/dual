@@ -8,7 +8,10 @@ use App\Domain\Documents\Enums\DocumentType;
 use App\Domain\Documents\Exceptions\InvalidDocumentFile;
 use App\Domain\Documents\Models\Document;
 use App\Domain\Documents\Support\DocumentFileInspector;
+use App\Domain\Documents\Support\DocumentVisibility;
 use App\Domain\Documents\Support\RequiredDocuments;
+use App\Domain\Evaluation\Enums\EvaluationStatus;
+use App\Domain\Evaluation\Models\Evaluation;
 use App\Domain\Placements\Models\Placement;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -78,7 +81,7 @@ class Panel extends Component
         $extensions = implode(',', app(DocumentFileInspector::class)->allowedExtensions());
 
         return [
-            'type' => ['required', Rule::enum(DocumentType::class)],
+            'type' => ['required', Rule::enum(DocumentType::class)->only(DocumentType::uploadable())],
             'upload' => ['required', 'file', 'max:'.(int) config('dual.documents.max_kb', 10240), 'extensions:'.$extensions, 'mimes:'.$extensions],
         ];
     }
@@ -145,21 +148,30 @@ class Panel extends Component
         $placement = $this->placement();
         $this->authorize('viewAny', [Document::class, $placement]);
 
+        /** @var User $user */
+        $user = auth()->user();
+        $hidden = array_map(fn (DocumentType $t): string => $t->value, DocumentVisibility::hiddenTypes($user, $placement));
         $documents = Document::query()
             ->where('placement_id', $placement->id)
+            ->when($hidden !== [], fn ($q) => $q->whereNotIn('type', $hidden)) // ADR-0020
             ->with('uploader')
             ->orderBy('type')->orderByDesc('version')
             ->get();
 
         $uploadedTypes = $documents->map(fn (Document $d): string => $d->type->value)->unique()->values()->all();
         $deleting = $this->deletingId !== null ? $documents->firstWhere('id', $this->deletingId) : null;
+        // RF-EVA-06: the signed ficha of a closed evaluation cannot be deleted (DocumentPolicy::delete).
+        $locked = Evaluation::query()->where('placement_id', $placement->id)
+            ->where('status', EvaluationStatus::Closed->value)->whereNotNull('signed_document_id')
+            ->pluck('signed_document_id')->map(fn ($id): int => (int) $id)->all();
 
         return view('livewire.documents.panel', [
             'groups' => $documents->groupBy(fn (Document $d): string => $d->type->value),
             'requiredTypes' => $required->types(),
             'missing' => $required->missing($placement, $uploadedTypes),
             'canManage' => auth()->user()?->can('create', [Document::class, $placement]) ?? false,
-            'types' => DocumentType::cases(),
+            'types' => DocumentType::uploadable(),
+            'locked' => $locked,
             'accept' => implode(',', array_map(fn (string $e): string => '.'.$e, $inspector->allowedExtensions())),
             'maxMb' => intdiv((int) config('dual.documents.max_kb', 10240), 1024),
             'deleting' => $deleting,

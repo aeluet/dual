@@ -5,6 +5,7 @@ namespace App\Domain\Placements\Models;
 use App\Domain\Catalog\Models\AcademicYear;
 use App\Domain\Catalog\Models\Cycle;
 use App\Domain\Documents\Models\Document;
+use App\Domain\Evaluation\Models\Evaluation;
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\Identity\Models\Invitation;
 use App\Domain\Placements\Enums\ContractType;
@@ -250,6 +251,12 @@ class Placement extends Model
     public function plan(): HasOne
     {
         return $this->hasOne(IndividualPlan::class);
+    }
+
+    /** @return HasOne<Evaluation, $this> Final evaluation (E13, RF-EVA-*): one per placement. */
+    public function evaluation(): HasOne
+    {
+        return $this->hasOne(Evaluation::class);
     }
 
     /** @return HasMany<Invitation, $this> */

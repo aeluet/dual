@@ -9,10 +9,13 @@ return [
         'signed_plan' => 'Sinatutako plana',
         'signed_evaluation' => 'Sinatutako ebaluazioa',
         'other' => 'Besteak',
+        'report' => 'Ikaslearen txostena',
+        'report_reflections' => 'Ikaslearen txostena (hausnarketekin)',
     ],
 
     // E8
     'panel' => [
+        'locked_signed_evaluation' => 'Ebaluazio itxiaren fitxa (ezin da ezabatu)',
         'title' => 'Dokumentuak',
         'checklist' => 'Derrigorrezko dokumentuak',
         'missing' => 'Falta da',

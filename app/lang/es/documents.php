@@ -9,10 +9,13 @@ return [
         'signed_plan' => 'Plan firmado',
         'signed_evaluation' => 'Evaluación firmada',
         'other' => 'Otros',
+        'report' => 'Informe del alumno',
+        'report_reflections' => 'Informe del alumno (con reflexiones)',
     ],
 
     // E8
     'panel' => [
+        'locked_signed_evaluation' => 'Ficha de la evaluación cerrada (no se puede borrar)',
         'title' => 'Documentos',
         'checklist' => 'Documentos obligatorios',
         'missing' => 'Falta',

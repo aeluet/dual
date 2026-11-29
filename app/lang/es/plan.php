@@ -99,6 +99,7 @@ return [
         'module_without_outcomes' => 'Este módulo necesita al menos un IE: :module.',
         'outcome_without_activities' => 'El :outcome necesita al menos una actividad.',
         'has_degrees' => 'No se puede quitar :item: está valorado en un seguimiento.',
+        'in_evaluation' => 'No se puede quitar :item: ya tiene nota en la evaluación final.',
         'invalid_selection' => 'La selección no es válida. Vuelve a cargar la página.',
         'already_graded' => 'El plan ya se ha valorado en un seguimiento; no se puede sustituir todo su contenido.',
         'other_cycle' => 'El origen es de otro ciclo.',

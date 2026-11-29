@@ -47,7 +47,9 @@
                                         <x-icon name="document" />{{ __('documents.panel.download') }}
                                         <span class="sr-only">{{ $document->original_name }}</span>
                                     </a>
-                                    @if ($canManage)
+                                    @if ($canManage && in_array($document->id, $locked, true))
+                                        <span class="chip chip-good"><x-icon name="check-circle" class="size-4" /><span>{{ __('documents.panel.locked_signed_evaluation') }}</span></span>
+                                    @elseif ($canManage)
                                         <button type="button" class="btn btn-danger" wire:click="askDelete({{ $document->id }})">
                                             {{ __('ui.delete') }}<span class="sr-only"> {{ $document->original_name }}</span>
                                         </button>

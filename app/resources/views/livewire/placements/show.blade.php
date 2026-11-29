@@ -43,7 +43,7 @@
 
         @isset($tabs['evaluation'])
             <x-tabs.panel tabs="placement" name="evaluation" :active="$activeTab === 'evaluation'">
-                <div class="card" role="status"><p>{{ __('placement_file.empty.evaluation') }}</p></div>
+                <livewire:evaluation.form :placement="$placement" />
             </x-tabs.panel>
         @endisset
 

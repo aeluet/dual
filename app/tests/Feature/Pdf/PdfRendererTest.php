@@ -75,13 +75,13 @@ it('keeps the text selectable, with accents and ñ (pdftotext)', function () {
         ->toContain('Ñabarra Ingeniería')
         ->toContain('Ikaslearen datuak / Identificación del alumno o alumna')
         ->toContain('Ekimena')
-        ->toContain('Ante los problemas no toma decisiones')
+        ->toContain('no toma decisiones')       // band descriptor (it wraps inside its cell)
         ->toContain('7,8')                     // spec §8.4 example: company grade
         ->toContain('1,9')                     // and its 25 % contribution (C-11 truncate)
         ->toContain('Agirrebide 2')
         ->not->toContain('Syntax Error')
         ->and($info)->toContain('Ebaluazio fitxa / Ficha de evaluación')
-        ->and($info)->toContain('Pages:           3');
+        ->and($info)->toContain('Pages:           4'); // 3 sheets on 4 A4 pages, as the Excel prints them (sheet 3 spans two)
 });
 
 it('sets the language of the document from PdfDocument', function () {

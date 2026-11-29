@@ -4,6 +4,7 @@ namespace App\Domain\Planning\Actions;
 
 use App\Domain\Catalog\Models\LearningOutcome;
 use App\Domain\Catalog\Models\Module;
+use App\Domain\Evaluation\Models\EvaluationModuleGrade;
 use App\Domain\FollowUps\Models\FollowUpOutcome;
 use App\Domain\Planning\Exceptions\PlanChangeRejected;
 use App\Domain\Planning\Models\IndividualPlan;
@@ -34,13 +35,18 @@ final class ReplacePlanContent
                 ->join('plan_modules', 'plan_modules.id', '=', 'plan_outcomes.plan_module_id')
                 ->where('plan_modules.plan_id', $plan->id))
             ->exists();
-        if ($graded) {
+        // E13: same once the final evaluation has graded a module of the plan.
+        $evaluated = EvaluationModuleGrade::query()
+            ->whereIn('plan_module_id', PlanModule::query()->select('id')->where('plan_id', $plan->id))
+            ->get();
+        if ($graded || $evaluated->contains(fn (EvaluationModuleGrade $g): bool => $g->outcome_grade !== null)) {
             throw PlanChangeRejected::alreadyGraded();
         }
 
         $cycleId = (int) $plan->placement()->value('cycle_id');
 
-        return DB::transaction(function () use ($plan, $payload, $cycleId): int {
+        return DB::transaction(function () use ($plan, $payload, $cycleId, $evaluated): int {
+            $evaluated->each(fn (EvaluationModuleGrade $g) => $g->delete()); // empty draft rows (FK restrict)
             PlanModule::query()->where('plan_id', $plan->id)->delete();
 
             $skipped = 0;

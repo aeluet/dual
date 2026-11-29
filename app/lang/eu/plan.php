@@ -99,6 +99,7 @@ return [
         'module_without_outcomes' => 'Modulu honek IE bat behar du gutxienez: :module.',
         'outcome_without_activities' => ':outcome IEak eginkizun bat behar du gutxienez.',
         'has_degrees' => ':item ezin da kendu: jarraipen batean baloratuta dago.',
+        'in_evaluation' => ':item ezin da kendu: azken ebaluazioan baloratuta dago.',
         'invalid_selection' => 'Aukeraketa ez da baliozkoa. Kargatu orria berriro.',
         'already_graded' => 'Plana jarraipen batean baloratu da dagoeneko; ezin da haren eduki osoa ordezkatu.',
         'other_cycle' => 'Iturburua beste ziklo batekoa da.',

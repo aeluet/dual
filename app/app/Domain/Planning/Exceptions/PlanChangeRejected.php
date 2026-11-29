@@ -24,6 +24,12 @@ final class PlanChangeRejected extends DomainException
         return new self('has_degrees', ['item' => $label]);
     }
 
+    /** E13: a module already graded in the final evaluation cannot leave the plan. */
+    public static function inEvaluation(string $label): self
+    {
+        return new self('in_evaluation', ['item' => $label]);
+    }
+
     /** Module/IE not in the placement's cycle (or inactive and not already in the plan). */
     public static function invalidSelection(): self
     {
