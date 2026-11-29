@@ -6,6 +6,7 @@ use App\Domain\Catalog\Models\Cycle;
 use App\Domain\Catalog\Models\LearningOutcome;
 use App\Domain\Catalog\Models\Module;
 use App\Domain\Documents\Models\Document;
+use App\Domain\Evaluation\Models\Evaluation;
 use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\Imports\Models\ImportRun;
 use App\Domain\Placements\Models\Company;
@@ -20,6 +21,7 @@ use App\Models\User;
 use App\Policies\CompanyPolicy;
 use App\Policies\CyclePolicy;
 use App\Policies\DocumentPolicy;
+use App\Policies\EvaluationPolicy;
 use App\Policies\FollowUpPolicy;
 use App\Policies\ImportRunPolicy;
 use App\Policies\InstructorPolicy;
@@ -95,6 +97,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Cycle::class, CyclePolicy::class);
         Gate::policy(Company::class, CompanyPolicy::class);
         Gate::policy(Instructor::class, InstructorPolicy::class);
+        Gate::policy(Evaluation::class, EvaluationPolicy::class);
         Gate::policy(StudentReflection::class, ReflectionPolicy::class);
 
         Gate::define('viewAdminDashboard', fn (User $user): bool => $user->isAdmin());

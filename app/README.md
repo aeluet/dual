@@ -23,7 +23,7 @@ npm run build && php artisan serve      # or: composer dev (server + queue + log
 | Tutor | `tutor2@dual.test` | `dual-garapena-2026` |
 | Student (DNI 12345678Z, WAG) | `ikaslea@dual.test` | `dual-garapena-2026` |
 
-Developer pages (local only): `/dev/styleguide`, `/dev/csp-spike` (logged in).
+Developer pages (local only): `/dev/styleguide`, `/dev/csp-spike` (logged in), `/dev/pdf/evaluation-sample` (S0-4 PDF spike, ADR-0007).
 
 ## Commands
 
