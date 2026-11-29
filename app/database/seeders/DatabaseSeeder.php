@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             AcademicYearSeeder::class,
             CycleSeeder::class,
+            EvaluationCompetencySeeder::class,
         ]);
 
         if (app()->isLocal()) {

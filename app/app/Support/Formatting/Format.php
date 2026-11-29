@@ -53,4 +53,18 @@ final class Format
 
         return $sign.intdiv($abs, 10).self::formats()['decimal_separator'].($abs % 10);
     }
+
+    /** Integer scaled by 10^decimals, without floats (E13 contribution): (195, 2) → "1,95". */
+    public static function scaled(int $value, int $decimals): string
+    {
+        if ($decimals <= 0) {
+            return (string) $value;
+        }
+        $sign = $value < 0 ? '-' : '';
+        $abs = abs($value);
+        $factor = 10 ** $decimals;
+
+        return $sign.intdiv($abs, $factor).self::formats()['decimal_separator']
+            .str_pad((string) ($abs % $factor), $decimals, '0', STR_PAD_LEFT);
+    }
 }
