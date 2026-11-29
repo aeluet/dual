@@ -4,6 +4,11 @@ namespace App\Livewire\Placements;
 
 use App\Domain\Catalog\Models\AcademicYear;
 use App\Domain\Catalog\Models\Cycle;
+use App\Domain\Exports\Actions\AuditExport;
+use App\Domain\Exports\Actions\RequestExport;
+use App\Domain\Exports\Enums\ExportKind;
+use App\Domain\Exports\Models\DataExport;
+use App\Domain\Exports\Support\ExportFactory;
 use App\Domain\Identity\Enums\Role;
 use App\Domain\Placements\Enums\ContractType;
 use App\Domain\Placements\Enums\Modality;
@@ -89,16 +94,7 @@ class Index extends DataTable
     {
         $user = $this->user();
 
-        return PlacementFilters::fromArray([
-            'year' => $this->year,
-            'cycle' => $this->cycle,
-            'modality' => in_array($this->modality, Modality::values(), true) ? $this->modality : null,
-            'company' => $this->company,
-            'tutor' => $user->isAdmin() ? $this->tutor : null,
-            'status' => in_array($this->status, PlacementStatus::values(), true) ? $this->status : null,
-            'contract' => in_array($this->contract, ContractType::values(), true) ? $this->contract : null,
-            'search' => $this->search,
-        ], allowDniSearch: $user->can('searchByDni', Student::class));
+        return PlacementFilters::fromArray($this->exportFilters(), allowDniSearch: $user->can('searchByDni', Student::class));
     }
 
     protected function query(): Builder
@@ -182,13 +178,47 @@ class Index extends DataTable
         $this->resetPage();
     }
 
-    /** RF-LST-03: Excel of the filtered view, admin only. */
-    public function export(): BinaryFileResponse
+    /**
+     * RF-LST-03: Excel of the filtered view, admin only. E16 (ADR-0021): a small list is
+     * downloaded at once; a large one is generated in the queue and announced by e-mail
+     * (Exportaciones). Both are audited.
+     */
+    public function export(): ?BinaryFileResponse
     {
         $this->authorize('create', Placement::class);
+        $this->authorize('create', DataExport::class);
+        $user = $this->user();
+        $filters = $this->exportFilters();
         SecurityLog::event('placements_exported', ['filtered' => ! $this->filters()->isEmpty()]);
 
-        return Excel::download(new PlacementsExport($this->user(), $this->filters()), 'ikasleak-'.now()->format('Ymd-His').'.xlsx');
+        $count = app(ExportFactory::class)->countPlacements($user, $filters);
+        if ($count > (int) config('dual.exports.sync_max_rows', 500)) {
+            app(RequestExport::class)($user, ExportKind::Placements, $filters);
+            $this->dispatch('announce', message: __('exports.queued_list', ['count' => $count]), level: 'info');
+
+            return null;
+        }
+
+        app(AuditExport::class)('export_downloaded', $user, ExportKind::Placements, $filters, rows: $count);
+
+        return Excel::download(new PlacementsExport($user, $this->filters()), ExportKind::Placements->fileName(now()->format('Ymd-His')));
+    }
+
+    /** @return array<string, string|null> the raw filters, re-validated by PlacementFilters in the job */
+    private function exportFilters(): array
+    {
+        $user = $this->user();
+
+        return [
+            'year' => $this->year,
+            'cycle' => $this->cycle,
+            'modality' => in_array($this->modality, Modality::values(), true) ? $this->modality : null,
+            'company' => $this->company,
+            'tutor' => $user->isAdmin() ? $this->tutor : null,
+            'status' => in_array($this->status, PlacementStatus::values(), true) ? $this->status : null,
+            'contract' => in_array($this->contract, ContractType::values(), true) ? $this->contract : null,
+            'search' => $this->search,
+        ];
     }
 
     public function render(): View
