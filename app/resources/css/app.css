@@ -189,6 +189,7 @@
 
     /* E11 · planning matrix (RF-PLA-04, UX-06: degree = number + colour, never colour alone). */
     .matrix-wrap {
+        position: relative; /* contains the .sr-only spans of the cells (else they widen the page) */
         max-width: 100%;
         overflow-x: auto;
         border: 1px solid var(--color-line);

@@ -89,6 +89,9 @@ class E2eSeeder extends Seeder
             $reflection->save();
         }
 
+        // E11: WAG catalogue + an active plan with a graded follow-up for the sample student.
+        $this->call(PlanningDemoSeeder::class, false, ['placement' => $sample, 'tutor' => $tutor]);
+
         $mikel = $this->placement('11111111H', 'Mikel', 'Lasa', $wag, $year, $company, $tutor, Modality::Orokorra);
 
         $leire = $this->placement('22222222J', 'Leire', 'Arana', $wag, $year, $company, $tutor);

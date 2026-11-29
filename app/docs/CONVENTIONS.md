@@ -88,7 +88,7 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 | Staff | `CreateStaffUser`, `SyncRoles` (only place where roles change, logged) | — |
 | Completeness | `Placements\Actions\IsComplete` (`__invoke`, `missing()` → keys in `placements.missing.*`); `SyncCompleteness` runs automatically from the observers | E5, E7 ("Falta tutor") |
 | Event | `Placements\Events\PlacementBecameComplete` (after commit, may fire again after incomplete→complete: be idempotent) | E8 `TaskGenerator` listener |
-| Status | `Placements\Actions\ComputeStatus` (`__invoke(StatusFacts, today)`, `forPlacement()`); applied on every save by `PlacementObserver` | E5 `dual:refresh-statuses`, E11/E13 extend `StatusFacts` |
+| Status | `Placements\Actions\ComputeStatus` (`__invoke(StatusFacts, today)`, `forPlacement()`); applied on every save by `PlacementObserver` | E5 `dual:refresh-statuses`; E11 sets `planActive` (active `IndividualPlan`), E13 extends `StatusFacts` |
 | Retention | `Placements\Actions\ComputePurgeAfter` (applied on save) | E15 |
 | Normalisers | `Domain\Shared\Normalizers\{Dni, Cif, PersonName, CompanyName, CycleName, Text}`; rules `Domain\Shared\Rules\{ValidDni, ValidCif}` | E2–E5 |
 | DNI look-up | `Student::findByDni()`, `Student::query()->whereDni()`; `DniHasher` | E3, E5 |
@@ -102,6 +102,7 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 | PDF (ADR-0007) | `App\Support\Pdf\PdfRenderer::render/download/inline(new PdfDocument(view, data, title, lang, orientation))`; views extend `pdf.layouts.base`; `<x-pdf.bilingual key>` | E13 ficha, E14 report, plan matrix |
 | Grades (E13) | `Domain\Shared\ValueObjects\Grade` (tenths), `Domain\Evaluation\Support\GradeCalculator` (§8.4, C-11 via `dual.grading.contribution_mode`) | E13, E14 |
 | Reflections (E12) | `Reflections\Support\ReflectionMonths` (months, `isEditable`, `state`, `label`), `SaveReflection`, `CommentReflection`; `<livewire:reflections.latest :placement-id>` (RF-SEG-03), `<livewire:reflections.current-month :placement>` (RF-DSH-02); `TaskType::ReflectionMeeting` (ADR-0018) | E11 follow-up form, E14 report |
+| Plan (E11) | `Planning\MatrixBuilder::forPlan($plan): PlanMatrix` (plain data: months × module/IE/activity, degree + `PlanMatrix::degreeVariant()`), `CoverageCalculator::forPlan()`, `PlanDegrees` (closed follow-ups only), `SaveFollowUpDegrees` (only the active plan's IE, RF-PLA-03); partial `planning.partials.matrix`; `<livewire:planning.plan-tab :placement>`; route `tutor.plan.edit`; `dual:enable-planning` (A-3) (ADR-0019) | E13 (plan modules/IE), E14 report + matrix PDF |
 | Config | `config('dual.*')`: grading, tasks, invitation_ttl_days, reminder_days_before, retention_years, features, security, formats | all |
 
 ## 8. UI components
