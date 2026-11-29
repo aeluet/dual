@@ -22,6 +22,14 @@
         <p class="text-muted mb-4">{{ __('plan.tab.student_intro') }}</p>
     @endif
 
+    @if ($plan && ! $matrix?->isEmpty())
+        <p class="mb-4">
+            <a href="{{ route('plan.matrix.pdf', $placement) }}" class="btn btn-secondary" data-matrix-pdf>
+                <x-icon name="document" />{{ __('plan.pdf.download') }}
+            </a>
+        </p>
+    @endif
+
     @if ($coverage)
         <div class="card mb-4" data-coverage>
             <h3 class="text-lg mb-1">{{ __('plan.coverage.title') }}</h3>

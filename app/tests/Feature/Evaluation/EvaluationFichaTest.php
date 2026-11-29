@@ -6,38 +6,12 @@ use App\Models\User;
 use Illuminate\Support\Facades\Log;
 use Psr\Log\LoggerInterface;
 use Tests\Support\Evaluating;
+use Tests\Support\PdfText;
 
 /*
 | RF-EVA-07: EvaluationFicha::fromEvaluation() (sheet 1 from the placement, stored grades) and the
 | official 3-sheet PDF served to the own tutor, logged in the security log (SEC-21).
 */
-
-function pdfText(string $pdf): ?string
-{
-    $pdftotext = trim((string) shell_exec('command -v pdftotext'));
-    if ($pdftotext === '') {
-        return null;
-    }
-    $file = tempnam(sys_get_temp_dir(), 'dual-pdf');
-    file_put_contents($file, $pdf);
-    $text = (string) preg_replace('/\s+/u', ' ', (string) shell_exec(escapeshellarg($pdftotext).' -enc UTF-8 '.escapeshellarg($file).' - 2>&1'));
-    unlink($file);
-
-    return $text;
-}
-
-function pdfPages(string $pdf): ?int
-{
-    if (trim((string) shell_exec('command -v pdfinfo')) === '') {
-        return null;
-    }
-    $file = tempnam(sys_get_temp_dir(), 'dual-pdf');
-    file_put_contents($file, $pdf);
-    $info = (string) shell_exec('pdfinfo '.escapeshellarg($file).' 2>&1');
-    unlink($file);
-
-    return preg_match('/Pages:\s+(\d+)/', $info, $m) === 1 ? (int) $m[1] : null;
-}
 
 it('builds the ficha from the evaluation: sheet 1 from the placement, stored grades in plan order', function () {
     [$tutor, $placement] = Evaluating::setup();
@@ -85,7 +59,7 @@ it('downloads the official bilingual PDF (3 sheets, selectable text with accents
         fn (array $context): bool => $context['placement_id'] === $placement->id && ! array_key_exists('dni', $context),
     ))->once();
 
-    $text = pdfText($pdf);
+    $text = PdfText::text($pdf);
     if ($text === null) {
         $this->markTestSkipped('pdftotext (poppler) is not installed.');
     }
@@ -101,7 +75,7 @@ it('downloads the official bilingual PDF (3 sheets, selectable text with accents
         ->toContain('Jon Ibarra Zubiaurre')
         ->toContain('7,8')
         ->toContain('1,9');
-    expect(pdfPages($pdf))->toBe(4); // 3 sheets on 4 A4 pages, as the Excel prints them (sheet 3 spans two)
+    expect(PdfText::pages($pdf))->toBe(4); // 3 sheets on 4 A4 pages, as the Excel prints them (sheet 3 spans two)
 });
 
 it('answers 404 for a placement the tutor does not see and when there is no evaluation yet', function () {

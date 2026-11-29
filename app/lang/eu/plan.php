@@ -156,4 +156,18 @@ return [
     'student_home' => [
         'link' => 'Ikusi nire banakako plana',
     ],
+
+    // RF-PLA-08 · matrizea PDFan (eta E14 txostena).
+    'pdf' => [
+        'title' => 'Banakako plana · Jardueren plangintza',
+        'download' => 'Deskargatu matrizea (PDF)',
+        'rows' => 'Modulua / IE / eginkizuna',
+        'student' => 'Ikaslea',
+        'cycle' => 'Zikloa',
+        'company' => 'Enpresa',
+        'intro' => 'Jarraipenetako mailak (1–5) hilabeteka eta aurreikusitako eginkizunak',
+        'generated' => 'Sortze-data: :date',
+        'legend' => 'Legenda',
+        'planned' => 'aurreikusitako hilabetea',
+    ],
 ];

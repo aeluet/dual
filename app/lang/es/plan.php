@@ -156,4 +156,18 @@ return [
     'student_home' => [
         'link' => 'Ver mi plan individual',
     ],
+
+    // RF-PLA-08 · matriz en PDF (y el informe de E14).
+    'pdf' => [
+        'title' => 'Plan individual · Planificación de actividades',
+        'download' => 'Descargar la matriz (PDF)',
+        'rows' => 'Módulo / IE / actividad',
+        'student' => 'Alumno/a',
+        'cycle' => 'Ciclo',
+        'company' => 'Empresa',
+        'intro' => 'Grados de los seguimientos (1–5) por mes y actividades previstas',
+        'generated' => 'Fecha de generación: :date',
+        'legend' => 'Leyenda',
+        'planned' => 'mes previsto',
+    ],
 ];

@@ -65,6 +65,16 @@
         .section-title { background: #193C6A; color: #FFFFFF; font-weight: bold; padding: 1.2mm 1.5mm; }
         .sample-banner { border: 0.4mm solid #965700; color: #965700; text-align: center; font-weight: bold; padding: 1mm; margin-bottom: 2mm; }
 
+        /* Planning matrix (pdf/partials/plan-matrix-table): degree = number + colour, never colour alone. */
+        table.matrix th, table.matrix td { font-size: 7.5pt; padding: 0.8mm 1mm; }
+        table.matrix .module-row td { background: #EEF6FB; color: #193C6A; font-weight: bold; font-size: 8.5pt; }
+        table.matrix .activity { padding-left: 4mm; color: #5B6B80; }
+        table.matrix .deg { font-weight: bold; font-size: 8.5pt; }
+        table.matrix .deg-bad { background: #FBECEB; color: #B03A36; }
+        table.matrix .deg-warn { background: #FDF3E3; color: #965700; }
+        table.matrix .deg-good { background: #E8F5EC; color: #1E6B3A; }
+        table.matrix .planned { background: #EEF6FB; color: #193C6A; font-weight: bold; }
+
         @yield('styles')
     </style>
 </head>
