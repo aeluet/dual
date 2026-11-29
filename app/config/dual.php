@@ -43,11 +43,12 @@ return [
     'evaluation_pending_days' => 15,
 
     /*
-    | Phase switches (ADR-10, A-3). Phase 1 ships with all of them off.
+    | Phase switches (ADR-10, A-3). Phase 1 shipped with all of them off; Phase 2 turns them on
+    | epic by epic (E12: reflections).
     */
     'features' => [
         'planning' => (bool) env('DUAL_FEATURE_PLANNING', false),
-        'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', false),
+        'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', true),
         'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', false),
         'purge' => (bool) env('DUAL_FEATURE_PURGE', false),
     ],
@@ -106,6 +107,14 @@ return [
     'follow_ups' => [
         'extra_fields' => [1 => [], 2 => [], 3 => []],
         'text_max' => 5000,
+    ],
+
+    // Monthly reflection (E12, RF-REF-*). meeting_days = deadline of the tutor task created when the
+    // student asks to talk ("¿quieres hablar con tu tutor?"), counted from the submission.
+    // The reminder runs on day 25 (routes/console.php, RF-REF-04).
+    'reflections' => [
+        'text_max' => 3000,
+        'meeting_days' => 7,
     ],
 
     // Imports (E2-E4): SEC-19.

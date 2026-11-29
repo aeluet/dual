@@ -67,6 +67,7 @@
                         {{ __('follow_ups.panel.reopen') }}<span class="sr-only"> {{ $card['label'] }}</span>
                     </button>
                 @elseif ($isEditing)
+                    <livewire:reflections.latest :placement-id="$placementId" :key="'latest-reflection-'.$n" />{{-- RF-SEG-03 (E12) --}}
                     <form wire:submit="save" novalidate aria-labelledby="follow-up-{{ $n }}-title">
                         <x-form.error-summary />
 

@@ -9,8 +9,9 @@ use Livewire\Component;
 
 /**
  * Student start page (RF-DSH-02, UX-10): my data, my company instructor, my tutor's e-mail
- * and my documents (E8 panel, read only for students). Reflection and plan arrive with
- * Phase 2 (features.reflections / features.planning). Only the student's own placements.
+ * the reflection of the month (E12, <livewire:reflections.current-month>) and my documents
+ * (E8 panel, read only for students). The plan arrives with features.planning (E11).
+ * Only the student's own placements.
  */
 class StudentHome extends Component
 {
