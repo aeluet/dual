@@ -51,6 +51,8 @@
                 </section>
             </div>
 
+            <livewire:reflections.current-month :placement="$placement" :key="'st-reflection-'.$placement->id" />{{-- RF-DSH-02 (E12) --}}
+
             <livewire:documents.panel :placement="$placement" :key="'st-docs-'.$placement->id" />
         </div>
     @empty
