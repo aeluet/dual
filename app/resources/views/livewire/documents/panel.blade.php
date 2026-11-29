@@ -17,8 +17,10 @@
     @if ($groups->isEmpty())
         <p class="mb-6" role="status">{{ __('documents.panel.empty') }}</p>
     @else
-        <table class="w-full text-left border-collapse mb-6">
-            <caption class="text-left font-bold text-brand-navy mb-2">{{ __('documents.panel.caption') }}</caption>
+        {{-- The table scrolls inside its own focusable region at 320 px, never the page (SC 1.4.10). --}}
+        <div class="relative overflow-x-auto mb-6" role="region" aria-labelledby="documents-caption-{{ $placementId }}" tabindex="0">
+        <table class="w-full text-left border-collapse">
+            <caption id="documents-caption-{{ $placementId }}" class="text-left font-bold text-brand-navy mb-2">{{ __('documents.panel.caption') }}</caption>
             <thead>
                 <tr class="border-b-2 border-brand-navy">
                     <th scope="col" class="py-2 px-3">{{ __('documents.panel.type') }}</th>
@@ -61,6 +63,7 @@
                 @endforeach
             </tbody>
         </table>
+        </div>
     @endif
 
     @if ($canManage)

@@ -108,6 +108,11 @@ class E2eSeeder extends Seeder
         ));
         app(CloseFollowUp::class)($first->refresh(), $tutor);
 
+        // E13/E14: a placement with an active plan, kept for the evaluation and report journeys.
+        $ane = $this->placement('55555555K', 'Ane', 'Ebaluazioa', $wag, $year, $company, $tutor);
+        app(ChangeInstructor::class)($ane, new InstructorData('Itziar', 'Instruktorea Azpeitia', '943 111 111', 'itziar@adibide.test'), $tutor, $year->starts_on);
+        $this->call(PlanningDemoSeeder::class, false, ['placement' => $ane, 'tutor' => $tutor]);
+
         // Incomplete: no tutor (admin lists).
         $this->placement('33333333P', 'Jon', 'Tutorgabe', $wag, $year, $company, null);
 
@@ -122,6 +127,7 @@ class E2eSeeder extends Seeder
             'mikel' => $mikel->id,
             'leire' => $leire->id,
             'sample' => $sample->id,
+            'ane' => $ane->id,
         ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
     }
 

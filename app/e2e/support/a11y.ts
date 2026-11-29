@@ -7,6 +7,8 @@ import { join } from 'node:path';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 export async function expectNoSeriousA11yViolations(page: Page, label: string): Promise<void> {
+    // After a redirect the URL can match before the stylesheet has applied (flaky target-size on bare inputs).
+    await page.waitForLoadState('load');
     const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
     const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     const report = serious
@@ -44,7 +46,7 @@ export const test = base.extend<{ cspGuard: void }>({
 
 export { expect };
 
-export type SeedData = { url: string; email: string; mikel: number; leire: number; sample: number };
+export type SeedData = { url: string; email: string; mikel: number; leire: number; sample: number; ane: number };
 
 export function seedData(): SeedData {
     return JSON.parse(readFileSync(join(process.cwd(), 'storage', 'app', 'e2e', 'invitation.json'), 'utf8')) as SeedData;

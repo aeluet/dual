@@ -180,7 +180,7 @@
                 <h3 id="evaluation-calc-{{ $placementId }}" class="text-lg mb-1">{{ __('evaluation.form.calculation') }}</h3>
                 <p class="field-hint mb-2">{{ __('evaluation.form.calculation_hint', ['outcomes' => $rules->outcomesWeight, 'competencies' => $rules->competenciesWeight, 'module' => $rules->moduleWeight]) }}</p>
                 <p class="mb-2"><span class="font-bold">{{ __('evaluation.form.average') }}:</span> <span data-average>{{ $average?->format() ?? '—' }}</span></p>
-                <div class="overflow-x-auto" role="region" aria-labelledby="evaluation-calc-{{ $placementId }}" tabindex="0">
+                <div class="relative overflow-x-auto" role="region" aria-labelledby="evaluation-calc-{{ $placementId }}" tabindex="0">
                     <table class="w-full text-sm">
                         <caption class="sr-only">{{ __('evaluation.form.calculation') }}</caption>
                         <thead>
@@ -212,7 +212,7 @@
                 <x-form.textarea name="global_comment" :label="__('evaluation.form.global_comment')" :hint="__('evaluation.form.global_comment_hint')"
                                  wire:model="global_comment" maxlength="{{ config('dual.follow_ups.text_max', 5000) }}" :disabled="! $editable" />
                 <x-form.input name="evaluated_on" type="date" :label="__('evaluation.form.evaluated_on')" :hint="__('evaluation.form.evaluated_on_hint')"
-                              wire:model.live.debounce.500ms="evaluated_on" :disabled="! $editable" class="field-input max-w-52" />
+                              wire:model.blur="evaluated_on" :disabled="! $editable" class="field-input max-w-52" />
             </fieldset>
 
             @if ($editable)
@@ -234,7 +234,7 @@
             @endif
         </form>
 
-        <x-confirm-dialog id="close-evaluation" :title="__('evaluation.dialogs.close_title')">
+        <x-confirm-dialog id="close-evaluation" :title="__('evaluation.dialogs.close_title')" wire:ignore.self>{{-- keeps "open" while the upload re-renders the component --}}
             <p class="mb-3">{{ __('evaluation.dialogs.close_body', ['student' => $placement->student->full_name]) }}</p>
             <label for="f-signed" class="field-label">{{ __('evaluation.form.signed_file') }}</label>
             <span id="f-signed-hint" class="field-hint">{{ __('evaluation.form.signed_hint') }}</span>
@@ -244,7 +244,7 @@
                 <p id="f-signed-error" class="field-error"><x-icon name="exclamation" class="size-4 mt-0.5" /><span>{{ $message }}</span></p>
             @enderror
             <x-slot:actions>
-                <button type="button" class="btn btn-primary" wire:click="close" wire:loading.attr="disabled" data-confirm-close>{{ __('evaluation.form.close') }}</button>
+                <button type="button" class="btn btn-primary" wire:click="close" wire:loading.attr="disabled" wire:target="signed,close" data-confirm-close>{{ __('evaluation.form.close') }}</button>
             </x-slot:actions>
         </x-confirm-dialog>
     @endif
