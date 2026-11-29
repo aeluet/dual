@@ -34,6 +34,12 @@ class UserPolicy
         return $user->isAdmin() && ! $model->active;
     }
 
+    /** E16 · RF-TAR-07: every user manages only their own notification preferences. */
+    public function updatePreferences(User $user, User $model): bool
+    {
+        return $user->is($model);
+    }
+
     public function delete(User $user, User $model): bool
     {
         return false;

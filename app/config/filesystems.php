@@ -56,6 +56,15 @@ return [
             'visibility' => 'private',
         ],
 
+        // E16: generated Excel exports, deleted after config('dual.exports.ttl_hours').
+        'exports' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/exports'),
+            'serve' => false,
+            'throw' => true,
+            'visibility' => 'private',
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

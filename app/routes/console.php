@@ -15,3 +15,10 @@ Schedule::command('dual:expire-invitations')->dailyAt('05:30')->onOneServer();
 Schedule::command('dual:refresh-statuses')->dailyAt('06:00')->withoutOverlapping();
 // E12 · RF-REF-04: reminder to the students whose monthly reflection is not submitted.
 Schedule::command('dual:reflection-reminders')->monthlyOn(25, '08:00')->onOneServer()->withoutOverlapping();
+// E16 · RF-TAR-07: weekly digest for the tutors (default Monday 07:30 Europe/Madrid, config('dual.digest')).
+Schedule::command('dual:weekly-digest')
+    ->weeklyOn((int) config('dual.digest.day', 1), (string) config('dual.digest.time', '07:30'))
+    ->timezone((string) config('dual.digest.timezone', 'Europe/Madrid'))
+    ->onOneServer()->withoutOverlapping();
+// E16: delete the generated Excel exports once they expire (config('dual.exports.ttl_hours')).
+Schedule::command('dual:purge-exports')->hourly()->onOneServer()->withoutOverlapping();
