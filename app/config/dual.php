@@ -16,6 +16,16 @@ return [
     // Centre code that every imported row must carry (spec §7.1, COD_CENTRO).
     'centre_code' => '013020',
 
+    // Institutional data printed on the PDFs (spec §11.3, ADR-0007). Phone: the one on the current
+    // evaluation ficha (tutor column); to confirm with the centre.
+    'centre' => [
+        'name' => 'Miguel Altuna LHII',
+        'address' => 'Agirrebide 2',
+        'postal_code' => '20570',
+        'city' => 'Bergara',
+        'phone' => '943 899 270',
+    ],
+
     'grading' => [
         'outcomes_weight' => 70,       // % of the learning-outcome grade inside the company grade
         'competencies_weight' => 30,   // % of the competencies average inside the company grade

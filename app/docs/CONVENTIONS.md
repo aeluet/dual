@@ -99,6 +99,8 @@ Add `config/navigation/<epic>.php` returning a list of entries (`key`, `route`, 
 | OOXML checks | `App\Support\Files\ZipContainer::expandsOver()/entries()` (zip bomb, macros, external links) before parsing an uploaded Office file | imports, documents |
 | Masking for UX-04 | `MaskPersonalData::email()` → `a•••@example.com` | E7 |
 | Files | disks `documents`, `imports` (private) ; limits in `config('dual.documents')`, `config('dual.imports')` | E2–E4, E8 |
+| PDF (ADR-0007) | `App\Support\Pdf\PdfRenderer::render/download/inline(new PdfDocument(view, data, title, lang, orientation))`; views extend `pdf.layouts.base`; `<x-pdf.bilingual key>` | E13 ficha, E14 report, plan matrix |
+| Grades (E13) | `Domain\Shared\ValueObjects\Grade` (tenths), `Domain\Evaluation\Support\GradeCalculator` (§8.4, C-11 via `dual.grading.contribution_mode`) | E13, E14 |
 | Config | `config('dual.*')`: grading, tasks, invitation_ttl_days, reminder_days_before, retention_years, features, security, formats | all |
 
 ## 8. UI components
