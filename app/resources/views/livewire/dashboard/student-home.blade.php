@@ -19,7 +19,13 @@
                         <dt class="font-bold">{{ __('dashboard.student.status') }}</dt>
                         <dd><x-status-chip :status="$placement->status" /></dd>
                     </dl>
-                    <a href="{{ route('placements.show', $placement) }}" class="inline-flex items-center gap-1 mt-4">{{ __('dashboard.student.open_file') }}<x-icon name="arrow-right" class="size-4" /></a>
+                    <div class="flex flex-wrap gap-x-6 gap-y-2 mt-4">
+                        <a href="{{ route('placements.show', $placement) }}" class="inline-flex items-center gap-1">{{ __('dashboard.student.open_file') }}<x-icon name="arrow-right" class="size-4" /></a>
+                        @if (config('dual.features.planning'))
+                            {{-- E11 · RF-PLA-07: the plan, read only, in the Plan tab of the file. --}}
+                            <a href="{{ route('placements.show', ['placement' => $placement, 'tab' => 'plan']) }}" class="inline-flex items-center gap-1" data-plan-link>{{ __('plan.student_home.link') }}<x-icon name="arrow-right" class="size-4" /></a>
+                        @endif
+                    </div>
                 </div>
             </section>
 

@@ -23,6 +23,10 @@ class Show extends Component
     #[Locked]
     public Placement $placement;
 
+    /** Tab opened first; ?tab=plan deep-links into a tab the user can see (E11: student home). */
+    #[Locked]
+    public string $activeTab = 'data';
+
     /** B7: a placement the user cannot see answers 404, not 403 (its existence is not revealed). */
     public function mount(Placement|int|string $placement): void
     {
@@ -32,6 +36,11 @@ class Show extends Component
         $placement = Placement::visibleTo($user)->findOrFail($id);
         $this->authorize('view', $placement);
         $this->placement = $placement->load(['student', 'cycle', 'academicYear']);
+
+        $requested = request()->query('tab');
+        if (is_string($requested) && array_key_exists($requested, $this->tabs())) {
+            $this->activeTab = $requested;
+        }
     }
 
     /** @return array<string, string> tab key => label, in the spec order */

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Planning;
 
+use App\Domain\Placements\Models\Placement;
 use App\Domain\Placements\Models\PlacementPeriod;
 use App\Domain\Planning\Models\IndividualPlan;
 use App\Domain\Planning\Models\PlanActivity;
@@ -35,22 +36,37 @@ final class MatrixBuilder
     public function forPlan(IndividualPlan $plan): PlanMatrix
     {
         $plan->loadMissing(['placement', 'modules.outcomes.activities']);
-        $placement = $plan->placement;
 
-        $ranges = PlacementPeriod::query()
-            ->where('placement_id', $placement->id)
-            ->orderBy('starts_on')
-            ->get(['starts_on', 'ends_on'])
-            ->filter(fn (PlacementPeriod $p): bool => $p->starts_on !== null && $p->ends_on !== null)
-            ->map(fn (PlacementPeriod $p): array => [$p->starts_on, $p->ends_on])
-            ->values()
-            ->all();
+        return $this->build($this->rangesFor($plan->placement), $plan->modules, ($this->degrees ?? new PlanDegrees)->forPlan($plan));
+    }
+
+    /**
+     * The month columns of a placement without a plan (e.g. the planned-month selects).
+     *
+     * @return list<MatrixMonth>
+     */
+    public function monthsFor(Placement $placement): array
+    {
+        return $this->build($this->rangesFor($placement), [], [])->months;
+    }
+
+    /**
+     * Real periods of the placement, or its start/end dates when it has none.
+     *
+     * @return list<array{0: CarbonImmutable, 1: CarbonImmutable}>
+     */
+    public function rangesFor(Placement $placement): array
+    {
+        $ranges = [];
+        foreach (PlacementPeriod::query()->where('placement_id', $placement->id)->orderBy('starts_on')->get(['starts_on', 'ends_on']) as $period) {
+            $ranges[] = [$period->starts_on, $period->ends_on];
+        }
 
         if ($ranges === [] && $placement->starts_on !== null && $placement->ends_on !== null) {
             $ranges = [[$placement->starts_on, $placement->ends_on]];
         }
 
-        return $this->build($ranges, $plan->modules, ($this->degrees ?? new PlanDegrees)->forPlan($plan));
+        return $ranges;
     }
 
     /**

@@ -62,6 +62,27 @@
                         <dt class="font-bold">{{ __('follow_ups.fields.closed_at') }}</dt>
                         <dd>{{ format_datetime($followUp->closed_at) }}</dd>
                     </dl>
+                    @if ($plan)
+                        @php $given = $followUp->outcomes->keyBy('plan_outcome_id'); @endphp
+                        <h4 class="font-bold mb-1">{{ __('follow_ups.outcomes.title') }}</h4>
+                        @if ($given->isEmpty())
+                            <p class="mb-4">{{ __('plan.degree_block.none_given') }}</p>
+                        @else
+                            <ul class="flex flex-col gap-1 mb-4" data-degrees-read>
+                                @foreach ($plan->modules as $pm)
+                                    @foreach ($pm->outcomes as $po)
+                                        @if ($given->has($po->id))
+                                            @php $deg = $given->get($po->id)->degree; @endphp
+                                            <li class="flex items-start gap-2">
+                                                <span class="degree degree-{{ \App\Domain\Planning\Support\PlanMatrix::degreeVariant($deg)->value }} shrink-0"><span class="sr-only">{{ __('plan.matrix.degree_sr') }}</span>{{ $deg }}</span>
+                                                <span><span class="font-bold">{{ __('plan.outcome_code', ['module' => $pm->module_number_snapshot, 'number' => $po->number_snapshot]) }}</span> <span lang="eu">{{ $po->text_snapshot }}</span></span>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                @endforeach
+                            </ul>
+                        @endif
+                    @endif
                     <p class="field-hint mb-3">{{ __('follow_ups.panel.closed_hint') }}</p>
                     <button type="button" class="btn btn-secondary" wire:click="askReopen({{ $n }})">
                         {{ __('follow_ups.panel.reopen') }}<span class="sr-only"> {{ $card['label'] }}</span>
@@ -107,9 +128,47 @@
 
                         @if ($planning)
                             {{-- A-3: IE worked on + degree 1-5, only with the individual plan (Phase 2, E11). --}}
-                            <fieldset class="mb-4" data-block="outcomes">
+                            <fieldset class="mb-4" data-block="outcomes" @error('degrees') aria-describedby="f-degrees-error" @enderror>
                                 <legend class="field-label">{{ __('follow_ups.outcomes.title') }}</legend>
-                                <p class="field-hint">{{ __('follow_ups.outcomes.empty') }}</p>
+                                @if (! $plan)
+                                    <p class="field-hint">{{ __('follow_ups.outcomes.empty') }}</p>
+                                @else
+                                    <p class="field-hint mb-2">{{ __('plan.degree_block.hint') }}</p>
+                                    @if ($unworked !== [])
+                                        <div class="alert mb-3" role="note" data-coverage-warning>
+                                            <p class="font-bold flex items-center gap-2"><x-icon name="exclamation" class="size-5" />{{ __('plan.coverage.warning_final') }}</p>
+                                        </div>
+                                    @endif
+                                    @error('degrees')
+                                        <p id="f-degrees-error" class="field-error mb-2"><x-icon name="exclamation" class="size-4 mt-0.5" /><span>{{ $message }}</span></p>
+                                    @enderror
+                                    @foreach ($plan->modules as $pm)
+                                        <p class="font-bold mt-3 mb-1"><span>{{ $pm->module_number_snapshot }}</span> · <span lang="eu">{{ $pm->module_name_snapshot }}</span></p>
+                                        @foreach ($pm->outcomes as $po)
+                                            @php $code = __('plan.outcome_code', ['module' => $pm->module_number_snapshot, 'number' => $po->number_snapshot]); @endphp
+                                            <fieldset class="border-l-4 border-line ps-3 mb-3 min-w-0" wire:key="deg-{{ $po->id }}">
+                                                <legend class="mb-1">
+                                                    <span class="font-bold">{{ $code }}</span> <span lang="eu">{{ $po->text_snapshot }}</span>
+                                                    @if (in_array($po->id, $unworked, true))
+                                                        <span class="chip chip-warn ms-1"><x-icon name="exclamation" class="size-4" /><span>{{ __('plan.degree_block.unworked') }}</span></span>
+                                                    @endif
+                                                </legend>
+                                                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                                                    <div class="flex items-center gap-2 min-h-11">
+                                                        <input type="radio" id="f-degree-{{ $po->id }}-0" name="degree-{{ $po->id }}" value="" wire:model="degrees.{{ $po->id }}" class="size-5 accent-brand-navy">
+                                                        <label for="f-degree-{{ $po->id }}-0">{{ __('plan.degree_block.not_worked') }}</label>
+                                                    </div>
+                                                    @for ($d = 1; $d <= 5; $d++)
+                                                        <div class="flex items-center gap-2 min-h-11">
+                                                            <input type="radio" id="f-degree-{{ $po->id }}-{{ $d }}" name="degree-{{ $po->id }}" value="{{ $d }}" wire:model="degrees.{{ $po->id }}" class="size-5 accent-brand-navy">
+                                                            <label for="f-degree-{{ $po->id }}-{{ $d }}"><span class="degree degree-{{ \App\Domain\Planning\Support\PlanMatrix::degreeVariant($d)->value }}">{{ $d }}</span><span class="sr-only"> {{ __('plan.degrees.'.$d) }}</span></label>
+                                                        </div>
+                                                    @endfor
+                                                </div>
+                                            </fieldset>
+                                        @endforeach
+                                    @endforeach
+                                @endif
                             </fieldset>
                         @endif
 

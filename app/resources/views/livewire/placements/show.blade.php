@@ -13,8 +13,8 @@
         <livewire:placements.status-badge :placement="$placement" />
     </header>
 
-    <x-tabs id="placement" :tabs="$tabs" active="data" :label="__('placements.tabs.label')">
-        <x-tabs.panel tabs="placement" name="data" :active="true">
+    <x-tabs id="placement" :tabs="$tabs" :active="$activeTab" :label="__('placements.tabs.label')">
+        <x-tabs.panel tabs="placement" name="data" :active="$activeTab === 'data'">
             <livewire:placements.details :placement="$placement" />
 
             <livewire:student-access.button :placement="$placement" />
@@ -24,35 +24,35 @@
         </x-tabs.panel>
 
         @isset($tabs['plan'])
-            <x-tabs.panel tabs="placement" name="plan">
-                <div class="card" role="status"><p>{{ __('placement_file.empty.plan') }}</p></div>
+            <x-tabs.panel tabs="placement" name="plan" :active="$activeTab === 'plan'">
+                <livewire:planning.plan-tab :placement="$placement" />
             </x-tabs.panel>
         @endisset
 
         @isset($tabs['follow_ups'])
-            <x-tabs.panel tabs="placement" name="follow_ups">
+            <x-tabs.panel tabs="placement" name="follow_ups" :active="$activeTab === 'follow_ups'">
                 <livewire:follow-ups.panel :placement="$placement" />
             </x-tabs.panel>
         @endisset
 
         @isset($tabs['reflections'])
-            <x-tabs.panel tabs="placement" name="reflections">
+            <x-tabs.panel tabs="placement" name="reflections" :active="$activeTab === 'reflections'">
                 <div class="card" role="status"><p>{{ __('placement_file.empty.reflections') }}</p></div>
             </x-tabs.panel>
         @endisset
 
         @isset($tabs['evaluation'])
-            <x-tabs.panel tabs="placement" name="evaluation">
+            <x-tabs.panel tabs="placement" name="evaluation" :active="$activeTab === 'evaluation'">
                 <div class="card" role="status"><p>{{ __('placement_file.empty.evaluation') }}</p></div>
             </x-tabs.panel>
         @endisset
 
-        <x-tabs.panel tabs="placement" name="documents">
+        <x-tabs.panel tabs="placement" name="documents" :active="$activeTab === 'documents'">
             <livewire:documents.panel :placement="$placement" />
         </x-tabs.panel>
 
         @isset($tabs['history'])
-            <x-tabs.panel tabs="placement" name="history">
+            <x-tabs.panel tabs="placement" name="history" :active="$activeTab === 'history'">
                 <livewire:placements.history :placement="$placement" />
             </x-tabs.panel>
         @endisset

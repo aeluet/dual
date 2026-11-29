@@ -13,6 +13,11 @@ use App\Domain\FollowUps\Models\FollowUp;
 use App\Domain\FollowUps\Support\FollowUpData;
 use App\Domain\Placements\Models\Instructor;
 use App\Domain\Placements\Models\Placement;
+use App\Domain\Planning\Actions\SaveFollowUpDegrees;
+use App\Domain\Planning\CoverageCalculator;
+use App\Domain\Planning\Exceptions\PlanChangeRejected;
+use App\Domain\Planning\Models\IndividualPlan;
+use App\Domain\Planning\PlanDegrees;
 use App\Domain\Tasks\Enums\TaskType;
 use App\Domain\Tasks\Support\TaskLabel;
 use App\Domain\Tasks\TaskStateResolver;
@@ -34,7 +39,8 @@ use Spatie\Activitylog\Models\Activity;
  * Always 3 cards (1/3, 2/3, 3/3). The own tutor fills one in (draft), closes it (completes its
  * task) and reopens it (history). Closed follow-ups are read only. Admin never reaches this
  * component (C-10: FollowUpPolicy), students neither. The IE + degree block is shown only with
- * features.planning (A-3). Single column, full-width fields: usable at 320 px (UX-07).
+ * features.planning (A-3, E11): the IE of the ACTIVE plan only (RF-PLA-03), degree 1–5 per IE
+ * (P-3, ADR-0018), stored in follow_up_outcomes; the 3/3 warns about IE still unworked (RF-PLA-05). Single column, full-width fields: usable at 320 px (UX-07).
  */
 class Panel extends Component
 {
@@ -67,6 +73,9 @@ class Panel extends Component
     /** @var array<string, string> P-1 extra fields (config dual.follow_ups.extra_fields) */
     public array $extra = [];
 
+    /** @var array<int|string, string> E11: plan_outcome_id => '' (not worked) | '1'..'5' */
+    public array $degrees = [];
+
     public function mount(Placement $placement): void
     {
         $this->authorize('viewAny', [FollowUp::class, $placement]);
@@ -92,6 +101,14 @@ class Panel extends Component
         $this->incidents = (string) $followUp->incidents;
         $this->agreements = (string) $followUp->agreements;
         $this->has_incident = $followUp->has_incident;
+        $this->degrees = [];
+        $plan = $this->activePlan($placement);
+        foreach ($plan !== null ? SaveFollowUpDegrees::outcomeIds($plan) : [] as $planOutcomeId) {
+            $this->degrees[$planOutcomeId] = '';
+        }
+        foreach ($followUp->outcomes()->get() as $row) {
+            $this->degrees[$row->plan_outcome_id] = (string) $row->degree;
+        }
         $this->extra = [];
         foreach ($this->extraFields($sequence) as $key) {
             $value = $followUp->extra[$key] ?? '';
@@ -107,13 +124,22 @@ class Panel extends Component
         $this->resetValidation();
     }
 
-    public function save(SaveFollowUp $save): void
+    public function save(SaveFollowUp $save, SaveFollowUpDegrees $saveDegrees): void
     {
         $followUp = $this->editingFollowUp();
         $this->authorize('update', $followUp);
         $this->validate($this->rules(false), [], $this->validationAttributes());
 
-        $save($followUp, $this->data());
+        try {
+            DB::transaction(function () use ($save, $saveDegrees, $followUp): void {
+                $save($followUp, $this->data());
+                $this->saveDegrees($saveDegrees, $followUp);
+            });
+        } catch (PlanChangeRejected $e) {
+            $this->addError('degrees', (string) __('plan.errors.'.$e->reason, $e->params));
+
+            return;
+        }
 
         $this->dispatch('announce', message: __('follow_ups.panel.saved', ['label' => $this->label($followUp->sequence)]), level: 'success');
     }
@@ -128,7 +154,7 @@ class Panel extends Component
         $this->dispatch('dialog-open', id: 'close-follow-up');
     }
 
-    public function close(SaveFollowUp $save, CloseFollowUp $close): void
+    public function close(SaveFollowUp $save, CloseFollowUp $close, SaveFollowUpDegrees $saveDegrees): void
     {
         $followUp = $this->editingFollowUp();
         $this->authorize('close', $followUp);
@@ -136,9 +162,18 @@ class Panel extends Component
 
         /** @var User $user */
         $user = auth()->user();
-        DB::transaction(function () use ($save, $close, $followUp, $user): void {
-            $close($save($followUp, $this->data()), $user);
-        });
+        try {
+            DB::transaction(function () use ($save, $close, $saveDegrees, $followUp, $user): void {
+                $saved = $save($followUp, $this->data());
+                $this->saveDegrees($saveDegrees, $saved);
+                $close($saved, $user);
+            });
+        } catch (PlanChangeRejected $e) {
+            $this->dispatch('dialog-close', id: 'close-follow-up');
+            $this->addError('degrees', (string) __('plan.errors.'.$e->reason, $e->params));
+
+            return;
+        }
 
         $this->editing = null;
         $this->dispatch('dialog-close', id: 'close-follow-up');
@@ -184,6 +219,8 @@ class Panel extends Component
             'incidents' => [Rule::requiredIf($this->has_incident), 'nullable', 'string', 'max:'.$max],
             'agreements' => ['nullable', 'string', 'max:'.$max],
             'has_incident' => ['boolean'],
+            'degrees' => ['array'],
+            'degrees.*' => ['nullable', Rule::in(['', '1', '2', '3', '4', '5'])],
         ];
         if ($closing) {
             $rules['held_on'][] = 'before_or_equal:today';
@@ -207,6 +244,26 @@ class Panel extends Component
         }
 
         return $attrs;
+    }
+
+    /** E11: degrees only with features.planning; the action keeps only the active plan's IE. */
+    private function saveDegrees(SaveFollowUpDegrees $saveDegrees, FollowUp $followUp): void
+    {
+        if (! (bool) config('dual.features.planning')) {
+            return;
+        }
+        $saveDegrees($followUp, $this->degrees);
+    }
+
+    /** The placement's plan when it is active (RF-PLA-03), with its modules and IE. */
+    private function activePlan(Placement $placement): ?IndividualPlan
+    {
+        if (! (bool) config('dual.features.planning')) {
+            return null;
+        }
+        $plan = IndividualPlan::query()->where('placement_id', $placement->id)->with('modules.outcomes')->first();
+
+        return $plan !== null && $plan->isActive() ? $plan : null;
     }
 
     private function data(): FollowUpData
@@ -266,9 +323,20 @@ class Panel extends Component
 
         $followUps = FollowUp::query()
             ->where('placement_id', $placement->id)
-            ->with(['task', 'instructor'])
+            ->with(['task', 'instructor', 'outcomes'])
             ->get()
             ->keyBy('sequence');
+
+        $plan = $this->activePlan($placement);
+        $unworked = [];
+        if ($plan !== null && $this->editing === FollowUp::COUNT) {
+            // RF-PLA-05: before closing the 3/3, list the IE no closed follow-up has graded yet.
+            $coverage = (new CoverageCalculator)->calculate(
+                SaveFollowUpDegrees::outcomeIds($plan),
+                app(PlanDegrees::class)->forPlan($plan, exceptSequence: FollowUp::COUNT),
+            );
+            $unworked = $coverage->missing;
+        }
 
         $today = CarbonImmutable::now();
         $cards = [];
@@ -298,6 +366,8 @@ class Panel extends Component
             'attendeeOptions' => FollowUpAttendee::options(),
             'extraFields' => $this->editing !== null ? $this->extraFields($this->editing) : [],
             'planning' => (bool) config('dual.features.planning'),
+            'plan' => $plan,
+            'unworked' => $unworked,
             'editingInstructor' => $editingInstructor,
             'reopeningLabel' => $this->reopening !== null ? $this->label($this->reopening) : null,
         ]);
