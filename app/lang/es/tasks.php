@@ -9,6 +9,7 @@ return [
         'evaluation' => 'Evaluación final',
         'report' => 'Informe PDF',
         'send_access' => 'Enviar acceso al alumno',
+        'reflection_meeting' => 'Hablar con el alumno sobre su reflexión',
     ],
     'statuses' => ['pending' => 'Pendiente', 'done' => 'Hecha', 'cancelled' => 'Cancelada'],
     'state' => [
@@ -22,6 +23,7 @@ return [
     // E8
     'labels' => [
         'follow_up' => 'Seguimiento :n/:total',
+        'reflection_meeting' => 'Reflexión de :month: hablar con el alumno',
     ],
     'next' => [
         'column' => 'Próxima tarea',

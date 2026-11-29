@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * An IE chosen for the plan (RF-PLA-01, step 2). Number and text are snapshots (RF-CAT-05),
- * Basque only (UX-12). The follow-ups grade it 1–5 (P-3: the degree is per IE, ADR-0018).
+ * Basque only (UX-12). The follow-ups grade it 1–5 (P-3: the degree is per IE, ADR-0019).
  *
  * @property int $id
  * @property int $plan_module_id

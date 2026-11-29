@@ -6,7 +6,7 @@ use App\Domain\Planning\Actions\EnablePlanning;
 use Illuminate\Console\Command;
 
 /**
- * A-3 / ADR-0018: after switching DUAL_FEATURE_PLANNING on, creates the plan task on the
+ * A-3 / ADR-0019: after switching DUAL_FEATURE_PLANNING on, creates the plan task on the
  * running placements and re-derives their statuses. Idempotent; also run by the data
  * migration 2026_12_11_100002 on deploy.
  */

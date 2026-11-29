@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * Degree 1-5 of a plan learning outcome in a follow-up (RF-SEG-02). P-3: the degree is per IE (ADR-0018).
+ * Degree 1-5 of a plan learning outcome in a follow-up (RF-SEG-02). P-3: the degree is per IE (ADR-0019).
  * Written by SaveFollowUpOutcomes, only for the IE of the active plan (RF-PLA-03).
  *
  * @property int $id

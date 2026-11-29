@@ -18,6 +18,10 @@ final class TaskLabel
             ]);
         }
 
+        if ($type === TaskType::ReflectionMeeting && $sequence !== null && $sequence >= 1 && $sequence <= 12) {
+            return (string) __('tasks.labels.reflection_meeting', ['month' => __('reflections.months_of.'.$sequence)]);
+        }
+
         return $type->label();
     }
 

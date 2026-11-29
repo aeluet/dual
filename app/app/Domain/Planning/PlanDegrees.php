@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The degrees 1–5 recorded for the IE of a plan (P-3: per IE). Only CLOSED follow-ups count:
- * a draft can still change, so it feeds neither the matrix nor the coverage (ADR-0018).
+ * a draft can still change, so it feeds neither the matrix nor the coverage (ADR-0019).
  */
 final class PlanDegrees
 {

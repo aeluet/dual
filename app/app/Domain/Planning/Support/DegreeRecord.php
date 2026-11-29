@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use InvalidArgumentException;
 
 /**
- * One degree 1–5 given to a plan IE in a follow-up (P-3: per IE, ADR-0018), as plain values
+ * One degree 1–5 given to a plan IE in a follow-up (P-3: per IE, ADR-0019), as plain values
  * for MatrixBuilder / CoverageCalculator.
  */
 final readonly class DegreeRecord

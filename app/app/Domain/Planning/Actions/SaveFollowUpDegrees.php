@@ -13,7 +13,7 @@ use App\Domain\Planning\Support\DegreeRecord;
 use Illuminate\Support\Facades\DB;
 
 /**
- * IE worked on in a follow-up + degree 1–5 (RF-SEG-02, P-3: per IE, ADR-0018), stored in
+ * IE worked on in a follow-up + degree 1–5 (RF-SEG-02, P-3: per IE, ADR-0019), stored in
  * follow_up_outcomes. Only the IE of the placement's ACTIVE plan (RF-PLA-03).
  *
  * $degrees = [plan_outcome_id => 1..5 | null]; null (or a missing id) = not worked in this

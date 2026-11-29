@@ -40,7 +40,7 @@ use Spatie\Activitylog\Models\Activity;
  * task) and reopens it (history). Closed follow-ups are read only. Admin never reaches this
  * component (C-10: FollowUpPolicy), students neither. The IE + degree block is shown only with
  * features.planning (A-3, E11): the IE of the ACTIVE plan only (RF-PLA-03), degree 1–5 per IE
- * (P-3, ADR-0018), stored in follow_up_outcomes; the 3/3 warns about IE still unworked (RF-PLA-05). Single column, full-width fields: usable at 320 px (UX-07).
+ * (P-3, ADR-0019), stored in follow_up_outcomes; the 3/3 warns about IE still unworked (RF-PLA-05). Single column, full-width fields: usable at 320 px (UX-07).
  */
 class Panel extends Component
 {

@@ -3,6 +3,7 @@
 namespace App\Livewire\Placements;
 
 use App\Domain\Placements\Models\Placement;
+use App\Domain\Reflections\Models\StudentReflection;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -14,7 +15,7 @@ use Livewire\Component;
  * Documentos · Historial, each shown by PlacementPolicy (§3) and the phase flags (ADR-10):
  *  - admin: administrative data, documents and history — no tutoring tabs (C-10);
  *  - own tutor: everything enabled in this phase;
- *  - student: their data (read only), documents and, with planning on, the plan.
+ *  - student: their data (read only), documents, their reflections and, with planning on, the plan.
  * Each tab body is its own Livewire component, so the client-side tab state survives updates.
  */
 #[Layout('components.layouts.app')]
@@ -54,7 +55,7 @@ class Show extends Component
         $tabs = ['data' => true];
         $tabs['plan'] = ! empty($features['planning']) && $user->can('viewPlan', $p);
         $tabs['follow_ups'] = $user->can('viewTutoring', $p);
-        $tabs['reflections'] = ! empty($features['reflections']) && $user->can('viewTutoring', $p);
+        $tabs['reflections'] = ! empty($features['reflections']) && $user->can('viewAny', [StudentReflection::class, $p]);
         $tabs['evaluation'] = ! empty($features['evaluation']) && $user->can('viewTutoring', $p);
         $tabs['documents'] = true;
         $tabs['history'] = $user->can('viewHistory', $p);

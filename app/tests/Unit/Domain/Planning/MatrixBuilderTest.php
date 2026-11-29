@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 /*
 | RF-PLA-04 (TDD): rows = module / IE / activity, columns = months of the student's real
-| periods, each IE cell = the degree 1–5 recorded in the follow-ups (P-3: per IE, ADR-0018).
+| periods, each IE cell = the degree 1–5 recorded in the follow-ups (P-3: per IE, ADR-0019).
 | Pure: in-memory models, no database.
 */
 

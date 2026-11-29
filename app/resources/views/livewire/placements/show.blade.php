@@ -37,7 +37,7 @@
 
         @isset($tabs['reflections'])
             <x-tabs.panel tabs="placement" name="reflections" :active="$activeTab === 'reflections'">
-                <div class="card" role="status"><p>{{ __('placement_file.empty.reflections') }}</p></div>
+                <livewire:reflections.panel :placement="$placement" />
             </x-tabs.panel>
         @endisset
 
