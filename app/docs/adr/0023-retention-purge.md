@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD013 -->
-# ADR-0021 · Retention and purge, blocked until the DPO approves (E15)
+# ADR-0023 · Retention and purge, blocked until the DPO approves (E15)
 
 - **Status:** accepted for development; **production activation PENDING the DPO minutes** (2026-11-29)
 - **Spec:** RF-RET-01…05, SEC-21, SEC-25, SEC-26, §6.4, §12.2, §13 C-6, C-7, P-5; plan §9 E15, A-7.
@@ -73,9 +73,9 @@ All logging goes through the `security` channel, with ids and counts only: `purg
 ## Activation checklist (production)
 
 1. DPO minutes that confirm C-6, C-7 and P-5 (and the values above).
-2. Backups rotate in ≤ 35 days (ADR-0023, `dual:backup-check`).
+2. Backups rotate in ≤ 35 days (ADR-0025, `dual:backup-check`).
 3. `DUAL_FEATURE_PURGE=true`. Wait for the first `dual:purge-notice`, then 30 days.
-4. The admin downloads the report ZIPs of every listed cycle/year (ADR-0022) and archives them officially.
+4. The admin downloads the report ZIPs of every listed cycle/year (ADR-0024) and archives them officially.
 5. By hand: `php artisan dual:purge --dry-run`, check the list, then `php artisan dual:purge --confirm-first-run`. From then on the daily schedule runs it.
 
 ## Consequences

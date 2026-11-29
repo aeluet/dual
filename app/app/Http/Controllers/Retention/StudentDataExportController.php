@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * SEC-28 (E15, ADR-0022): the admin exports all the data of a student (JSON or PDF) from the
+ * SEC-28 (E15, ADR-0024): the admin exports all the data of a student (JSON or PDF) from the
  * placement file. POST + CSRF (a deliberate act, never a prefetchable link); StudentPolicy::export;
  * audited (activity log + security log). The file is built in memory and streamed as an
  * attachment with no-store: it is never written to any disk, public or private.

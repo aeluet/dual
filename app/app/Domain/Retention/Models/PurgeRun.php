@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One execution of `dual:purge` (RF-RET-02, ADR-0021). Counts only, never personal data.
+ * One execution of `dual:purge` (RF-RET-02, ADR-0023). Counts only, never personal data.
  * The first REAL run requires --confirm-first-run (C-6): see self::hasRealRun().
  *
  * @property int $id

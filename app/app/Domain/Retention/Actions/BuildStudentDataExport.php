@@ -23,7 +23,7 @@ use App\Models\User;
 use Carbon\CarbonInterface;
 
 /**
- * SEC-28 (ADR-0022): every personal datum the app holds about a student, for the exercise of the
+ * SEC-28 (ADR-0024): every personal datum the app holds about a student, for the exercise of the
  * rights of access/rectification (GDPR art. 15-16). Plain arrays (JSON or PDF are built from it).
  *
  *  - the DNI is included decrypted: it is the data subject's own data;

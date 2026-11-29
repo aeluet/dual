@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * E15 · Retention and purge (RF-RET-01…06, C-6, C-7, RF-INF-03, ADR-0021/0022).
+ * E15 · Retention and purge (RF-RET-01…06, C-6, C-7, RF-INF-03, ADR-0023/0024).
  *
  *  - placements.purge_notified_at: when the admin was told (30 days before, RF-RET-03). The real
  *    purge only touches placements whose notice is at least `notice_days` old.

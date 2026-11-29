@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 
 /**
  * purge_after = start point + retention years (RF-RET-01, A-7).
- * The start point is still pending (P-5, ADR-0021): config('dual.retention.anchor') =
+ * The start point is still pending (P-5, ADR-0023): config('dual.retention.anchor') =
  *  - academic_year_end (spec proposal, default): end of the academic year;
  *  - placement_end: the placement's own ends_on (falls back to the academic year end).
  * Change the rule only here; PlacementObserver applies it on save, PurgeCandidates fills the gaps.

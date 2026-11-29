@@ -36,7 +36,7 @@ use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
 /**
- * RF-RET-02 (ADR-0021): physical deletion of a placement whose retention has expired, each one in
+ * RF-RET-02 (ADR-0023): physical deletion of a placement whose retention has expired, each one in
  * its OWN transaction, in an order that respects every foreign key:
  *
  *   audit entries → evaluation (+ grades) → follow-ups (+ degrees) → tasks → reflections →

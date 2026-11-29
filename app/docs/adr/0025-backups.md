@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD013 -->
-# ADR-0023 · Backups: rotation ≤ 35 days and quarterly restore test (E15, RF-RET-06)
+# ADR-0025 · Backups: rotation ≤ 35 days and quarterly restore test (E15, RF-RET-06)
 
 - **Status:** accepted (2026-11-29). The real infrastructure is pending (P-9: hosting in the EU).
 - **Spec:** RF-RET-06, RNF-04, SEC-26; plan §12.
@@ -7,7 +7,7 @@
 
 ## Context
 
-A purged record must also disappear from the backups. Otherwise the purge (ADR-0021) is not effective. The spec requires:
+A purged record must also disappear from the backups. Otherwise the purge (ADR-0023) is not effective. The spec requires:
 
 - daily encrypted backups;
 - rotation ≤ 35 days;
@@ -31,4 +31,4 @@ The app cannot see or test the real backups: they belong to the hosting, which i
 ## Consequences
 
 - RF-RET-06 is satisfied by procedure plus declaration. Nobody can verify it automatically until the hosting is known.
-- The purge should only be enabled (ADR-0021) when `dual:backup-check` passes in production.
+- The purge should only be enabled (ADR-0023) when `dual:backup-check` passes in production.

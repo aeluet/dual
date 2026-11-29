@@ -1,5 +1,5 @@
 <!-- markdownlint-disable MD013 -->
-# Backups and restore test (RF-RET-06, RNF-04, ADR-0023)
+# Backups and restore test (RF-RET-06, RNF-04, ADR-0025)
 
 This procedure is for the people who run the server. The application checks what they declare with `php artisan dual:backup-check`.
 
@@ -65,4 +65,4 @@ DUAL_BACKUP_LAST_RESTORE_TEST=2027-01-15
 
 ## 5. After a purge
 
-The purge (ADR-0021) deletes the data in production at once. The backups lose them as they rotate, at most 35 days later. The centre's register of processing activities should state this delay.
+The purge (ADR-0023) deletes the data in production at once. The backups lose them as they rotate, at most 35 days later. The centre's register of processing activities should state this delay.

@@ -8,7 +8,7 @@ return [
         'label' => 'retention.nav.retention',
         'icon' => 'shield',
         'roles' => ['admin'],
-        'order' => 48,
+        'order' => 49,
         'active' => 'admin.retention.*',
     ],
 ];

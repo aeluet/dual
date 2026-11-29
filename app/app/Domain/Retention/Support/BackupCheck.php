@@ -6,7 +6,7 @@ use Carbon\CarbonImmutable;
 use Throwable;
 
 /**
- * RF-RET-06 / RNF-04 (ADR-0023, docs/backups.md). The app cannot see the real backups, so it
+ * RF-RET-06 / RNF-04 (ADR-0025, docs/backups.md). The app cannot see the real backups, so it
  * checks what the operators DECLARE in config('dual.backups'):
  *  - rotation ≤ 35 days (so a purged record also disappears from the backups);
  *  - backups encrypted;

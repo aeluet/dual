@@ -44,7 +44,7 @@ return [
     'retention_years' => 2,
 
     /*
-    | E15 · Retention and purge (RF-RET-*, ADR-0021). PENDING DPO (C-6, C-7, P-5): every value is the
+    | E15 · Retention and purge (RF-RET-*, ADR-0023). PENDING DPO (C-6, C-7, P-5): every value is the
     | spec proposal. The real purge also needs features.purge = true and, the first time,
     | `dual:purge --confirm-first-run`; without the flag only `dual:purge --dry-run` runs.
     */
@@ -69,7 +69,7 @@ return [
         'ttl_hours' => 72,
     ],
 
-    // RF-RET-06 / RNF-04 (ADR-0023, docs/backups.md): checked by `dual:backup-check`.
+    // RF-RET-06 / RNF-04 (ADR-0025, docs/backups.md): checked by `dual:backup-check`.
     'backups' => [
         'retention_days' => (int) env('DUAL_BACKUP_RETENTION_DAYS', 35),
         'max_retention_days' => 35,
@@ -99,6 +99,8 @@ return [
         'reflections' => (bool) env('DUAL_FEATURE_REFLECTIONS', true),
         'evaluation' => (bool) env('DUAL_FEATURE_EVALUATION', true),
         'purge' => (bool) env('DUAL_FEATURE_PURGE', false),
+        // E16 · RF-AUT-09: SSO with the centre accounts. Off until C-15 is decided (ADR-0022).
+        'sso' => (bool) env('DUAL_FEATURE_SSO', false),
     ],
 
     'security' => [
@@ -175,5 +177,42 @@ return [
         // E3: DNI/NIE control letter. Always enforced in production; can be relaxed elsewhere because the
         // anonymised fixtures carry invalid letters (then it is only a warning). See tests/Fixtures/README.md.
         'strict_dni' => (bool) env('DUAL_IMPORT_STRICT_DNI', true),
+    ],
+
+    // E16 · RF-TAR-07: weekly digest for the tutors (dual:weekly-digest, ADR-0021).
+    // day = ISO day of the week (1 = Monday). Horizons in days, counted from the run date.
+    'digest' => [
+        'day' => (int) env('DUAL_DIGEST_DAY', 1),
+        'time' => env('DUAL_DIGEST_TIME', '07:30'),
+        'timezone' => env('DUAL_DIGEST_TIMEZONE', 'Europe/Madrid'),
+        'follow_up_days' => 14,
+        'evaluation_days' => 14,
+    ],
+
+    // E16 · bulk Excel exports for the admin (ADR-0021). Files live on the private "exports"
+    // disk and are deleted after ttl_hours (dual:purge-exports). Lists with more rows than
+    // sync_max_rows are generated in the queue.
+    'exports' => [
+        'disk' => 'exports',
+        'ttl_hours' => 72,
+        'sync_max_rows' => 500,
+    ],
+
+    // E16 · RF-AUT-09 / C-15: SSO (ADR-0022). Only links existing accounts by e-mail; never
+    // creates users. provider = google (Workspace) | microsoft (Entra ID, single tenant).
+    'sso' => [
+        'provider' => env('DUAL_SSO_PROVIDER', 'google'),
+        'allowed_domain' => env('DUAL_SSO_ALLOWED_DOMAIN'),
+        'google' => [
+            'client_id' => env('DUAL_SSO_GOOGLE_CLIENT_ID'),
+            'client_secret' => env('DUAL_SSO_GOOGLE_CLIENT_SECRET'),
+            'redirect' => '/auth/sso/callback',
+        ],
+        'microsoft' => [
+            'client_id' => env('DUAL_SSO_MICROSOFT_CLIENT_ID'),
+            'client_secret' => env('DUAL_SSO_MICROSOFT_CLIENT_SECRET'),
+            'tenant' => env('DUAL_SSO_MICROSOFT_TENANT'),
+            'redirect' => '/auth/sso/callback',
+        ],
     ],
 ];

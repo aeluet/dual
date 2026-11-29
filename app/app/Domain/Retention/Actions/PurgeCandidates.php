@@ -8,7 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Which placements the retention touches (RF-RET-01/03, ADR-0021), by placements.purge_after:
+ * Which placements the retention touches (RF-RET-01/03, ADR-0023), by placements.purge_after:
  *
  *  - upcoming($today): purge_after <= today + notice_days → the admin's list (30 days before);
  *  - toNotify($today): upcoming ones the admin has not been told about yet;

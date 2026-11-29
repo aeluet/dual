@@ -6,7 +6,7 @@ use App\Domain\Placements\Models\Company;
 use Spatie\Activitylog\Models\Activity;
 
 /**
- * C-7 (ADR-0021, pending DPO): a natural-person company (NIF/NIE as identifier) whose last
+ * C-7 (ADR-0023, pending DPO): a natural-person company (NIF/NIE as identifier) whose last
  * placement was purged keeps only its name; the identifier is replaced by a pseudonym and the
  * audit entries that hold the old one are deleted. Companies themselves are never deleted (RF-RET-04).
  *

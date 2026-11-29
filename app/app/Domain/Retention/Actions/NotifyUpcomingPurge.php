@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
 
 /**
- * RF-RET-03 (ADR-0021): tells every active admin, notice_days before, which placements will be
+ * RF-RET-03 (ADR-0023): tells every active admin, notice_days before, which placements will be
  * purged (counts per cycle/year in the mail, the full list on the admin screen) and marks them
  * notified. The real purge waits notice_days after this mark. Returns the placements notified.
  */

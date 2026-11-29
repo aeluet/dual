@@ -14,7 +14,7 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * RF-RET-02 · `dual:purge` (ADR-0021). BLOCKED until the DPO minutes (C-6, C-7, P-5):
+ * RF-RET-02 · `dual:purge` (ADR-0023). BLOCKED until the DPO minutes (C-6, C-7, P-5):
  *
  *  - without config('dual.features.purge') only `--dry-run` runs: it lists what would be deleted
  *    (ids, cycle, year, counts — never names or DNIs) and changes no data;

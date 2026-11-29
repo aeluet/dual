@@ -212,6 +212,19 @@ it('does not purge placements whose retention has not expired', function () {
     expect(Placement::query()->find($placement->id))->not->toBeNull();
 });
 
+it('deletes the student account even when E16 tables reference it (weekly_digests, data_exports cascade)', function () {
+    [, $placement, $account] = Retaining::fullPlacement();
+    DB::table('weekly_digests')->insert(['user_id' => $account->id, 'week_start' => '2026-11-23', 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('data_exports')->insert(['user_id' => $account->id, 'kind' => 'placements', 'created_at' => now(), 'updated_at' => now()]);
+    Retaining::expire($placement);
+
+    $this->artisan('dual:purge', ['--confirm-first-run' => true])->assertSuccessful();
+
+    expect(User::query()->find($account->id))->toBeNull()
+        ->and(DB::table('weekly_digests')->where('user_id', $account->id)->count())->toBe(0)
+        ->and(DB::table('data_exports')->where('user_id', $account->id)->count())->toBe(0);
+});
+
 it('keeps the student and their account while they have another placement', function () {
     [, $placement, $account] = Retaining::fullPlacement();
     $next = Placement::factory()->create([

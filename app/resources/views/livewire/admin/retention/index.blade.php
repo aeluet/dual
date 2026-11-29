@@ -2,7 +2,7 @@
     <h1 class="text-2xl mb-2">{{ __('retention.title') }}</h1>
     <p class="field-hint mb-6">{{ __('retention.intro') }}</p>
 
-    {{-- Purge status (ADR-0021): blocked until the DPO minutes. --}}
+    {{-- Purge status (ADR-0023): blocked until the DPO minutes. --}}
     <section class="card mb-8 min-w-0" aria-labelledby="purge-status-title">
         <h2 id="purge-status-title" class="text-lg mb-2">{{ __('retention.status.title') }}</h2>
         <p class="mb-2">

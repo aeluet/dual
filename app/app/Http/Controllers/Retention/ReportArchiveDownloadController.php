@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * RF-INF-03 (E15, ADR-0022): the only way to get a report ZIP. ReportArchivePolicy::download
+ * RF-INF-03 (E15, ADR-0024): the only way to get a report ZIP. ReportArchivePolicy::download
  * (admin, ready, not expired: 403 otherwise), audited, streamed from the private disk.
  */
 class ReportArchiveDownloadController extends Controller

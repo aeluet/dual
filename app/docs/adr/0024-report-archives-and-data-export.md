@@ -1,9 +1,9 @@
 <!-- markdownlint-disable MD013 -->
-# ADR-0022 · Report ZIP per cycle/year and the student data export (E15)
+# ADR-0024 · Report ZIP per cycle/year and the student data export (E15)
 
 - **Status:** accepted (2026-11-29). The inclusion of reflections in the export is **pending the DPO/centre**.
 - **Spec:** RF-INF-03, RF-RET-03, SEC-18, SEC-20, SEC-22, SEC-28, §13 C-6, C-10.
-- **Builds on:** ADR-0020 (report, reflections and the admin), ADR-0007 (PDF), ADR-0021 (retention).
+- **Builds on:** ADR-0020 (report, reflections and the admin), ADR-0007 (PDF), ADR-0023 (retention).
 
 ## Admin screen `admin.retention.index` (`/admin/retention`)
 

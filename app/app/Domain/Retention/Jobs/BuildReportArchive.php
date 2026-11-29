@@ -25,7 +25,7 @@ use Throwable;
 use ZipArchive;
 
 /**
- * RF-INF-03 (ADR-0022): builds the ZIP with the student reports of a cycle and academic year.
+ * RF-INF-03 (ADR-0024): builds the ZIP with the student reports of a cycle and academic year.
  *
  *  - per placement, the LATEST `report` document is reused; if there is none, one is generated
  *    (BuildStudentReport, without reflections) and stored as a private document, as E14 does;

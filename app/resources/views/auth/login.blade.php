@@ -16,4 +16,6 @@
             <a href="{{ route('password.request') }}">{{ __('auth.login.forgot') }}</a>
         </div>
     </form>
+
+    @include('auth.partials.sso-button')
 </x-layouts.guest>
