@@ -11,6 +11,7 @@ use App\Domain\Planning\Enums\PlanStatus;
 use App\Domain\Planning\Models\IndividualPlan;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Pure placement status function (RF-EXP-03, spec §8.3).
@@ -27,6 +28,9 @@ final class ComputeStatus
     private bool $planningEnabled;
 
     private int $evaluationPendingDays;
+
+    /** Set once the evaluations table is known to exist (only a positive answer is cached). */
+    private static bool $evaluationsTableExists = false;
 
     public function __construct(?bool $planningEnabled = null, ?int $evaluationPendingDays = null)
     {
@@ -62,6 +66,16 @@ final class ComputeStatus
         return PlacementStatus::InProgress;
     }
 
+    /**
+     * The A-3 data migration (2026_12_11) re-derives statuses before the E13 migration creates
+     * `evaluations`; until then no evaluation can exist, so the lookup is skipped.
+     */
+    private static function evaluationsTableExists(): bool
+    {
+        return self::$evaluationsTableExists
+            || (self::$evaluationsTableExists = Schema::hasTable((new Evaluation)->getTable()));
+    }
+
     /** Calendar-day comparison, independent of time zones. */
     private static function day(CarbonInterface $date): CarbonImmutable
     {
@@ -75,7 +89,7 @@ final class ComputeStatus
      */
     public function forPlacement(Placement $placement, ?CarbonInterface $today = null): PlacementStatus
     {
-        $evaluation = $placement->exists
+        $evaluation = $placement->exists && self::evaluationsTableExists()
             ? Evaluation::query()->where('placement_id', $placement->id)->value('status')
             : null;
         $evaluation = $evaluation instanceof EvaluationStatus ? $evaluation : EvaluationStatus::tryFrom((string) $evaluation);
