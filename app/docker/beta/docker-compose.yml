@@ -1,0 +1,106 @@
+# DUAL beta: everything on one machine, reachable only from that machine (127.0.0.1).
+#   DUAL:    https://localhost
+#   Mailpit: http://localhost:8025   (every mail the app sends lands here; nothing leaves)
+# Secrets live in .env.beta (created by install.sh). Data: volumes mysql-data and storage.
+name: dual
+
+x-app: &app
+  image: dual-beta:latest
+  env_file: .env.beta
+  environment:
+    APP_NAME: "DUAL Miguel Altuna (beta)"
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://localhost
+    APP_LOCALE: eu
+    APP_FALLBACK_LOCALE: es
+    LOG_CHANNEL: daily
+    LOG_LEVEL: info
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: "3306"
+    DB_DATABASE: dual
+    DB_USERNAME: dual
+    SESSION_DRIVER: database
+    SESSION_ENCRYPT: "true"
+    SESSION_SECURE_COOKIE: "true"
+    QUEUE_CONNECTION: database
+    CACHE_STORE: database
+    MAIL_MAILER: smtp
+    MAIL_HOST: mailpit
+    MAIL_PORT: "1025"
+    MAIL_FROM_ADDRESS: dual@dual.beta
+    MAIL_FROM_NAME: DUAL beta
+    DUAL_ADMIN_2FA_REQUIRED: "true"
+    DUAL_FEATURE_PURGE: "false"
+    DUAL_FEATURE_SSO: "false"
+    DUAL_DIGEST_TIMEZONE: Europe/Madrid
+  volumes:
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+  depends_on:
+    mysql:
+      condition: service_healthy
+    mailpit:
+      condition: service_started
+
+services:
+  web:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: docker/beta/Dockerfile
+    command: ["web"]
+    ports:
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:80:80"
+    volumes:
+      - storage:/var/www/html/storage
+      - ./certs:/etc/dual-certs:ro
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/dual-ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  scheduler:
+    <<: *app
+    command: ["scheduler"]
+    depends_on:
+      web:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    env_file: .env.beta
+    environment:
+      MYSQL_DATABASE: dual
+      MYSQL_USER: dual
+    volumes:
+      - mysql-data:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_MAX_MESSAGES: "5000"
+      TZ: Europe/Madrid
+    ports:
+      - "127.0.0.1:8025:8025"
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  storage:
