@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # DUAL beta — server side of deploy.sh (runs on the server as root, from the copied code):
 #   sudo HOST_IP=<server ip> bash /var/www/dual/deploy/beta/server-deploy.sh
+# From a git clone (no deploy.sh): add BUILD_ASSETS=1 after each `git pull` to rebuild the assets.
 set -euo pipefail
 APP_DIR=/var/www/dual
 cd "${APP_DIR}"
@@ -80,6 +81,14 @@ chmod -R ug+rwX storage bootstrap/cache
 
 export COMPOSER_ALLOW_SUPERUSER=1
 composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet
+
+# Assets: deploy.sh copies public/build from the dev machine; a git clone has none, so build here.
+if [[ "${BUILD_ASSETS:-auto}" == "1" || ( "${BUILD_ASSETS:-auto}" == "auto" && ! -f public/build/manifest.json ) ]]; then
+    echo "--> Building assets"
+    npm ci --no-audit --no-fund --loglevel=error
+    npm run build
+    rm -rf node_modules
+fi
 
 run() { sudo -u www-data php artisan "$@"; }
 

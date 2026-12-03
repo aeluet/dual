@@ -3,46 +3,59 @@
 Irakasleek probak egiteko beta-instalazioa, IsardVDI makina batean (`isard@10.2.249.127`).
 Datu-base hutsa; lehen administratzailea eskuz sortzen da, eta hortik gonbidatzen dira irakasleak.
 
-| Fitxategia | Non exekutatzen da | Zertarako |
-|---|---|---|
-| `deploy/beta/provision.sh` | zerbitzarian, behin, `sudo` | PHP 8.4, MySQL, Nginx, Supervisor, Composer, TLS, cron, suebakia |
-| `deploy/beta/deploy.sh` | Mac-ean | assetak konpilatu, kodea `rsync`, zerbitzariko pausoak abiarazi |
-| `deploy/beta/server-deploy.sh` | zerbitzarian (`deploy.sh`-k deitua) | `.env` (lehen aldian), `composer`, `migrate`, `db:seed`, cacheak, langilea |
-| `deploy/beta/create-admin.sh` | Mac-ean | lehen administratzailea + gonbidapen-esteka |
+Kodea: <https://github.com/aeluet/dual> (publikoa). Zerbitzarian `/srv/dual` klona da, eta `/var/www/dual` → `/srv/dual/app` esteka (Nginx-en erroa: `/var/www/dual/public`).
 
-## 0. Aurrebaldintzak
+| Fitxategia | Zertarako |
+|---|---|
+| `deploy/beta/provision.sh` | behin, `sudo`: PHP 8.4, MySQL, Nginx, Supervisor, Composer, Node 22, TLS, cron, suebakia eta errepositorioaren klona |
+| `deploy/beta/server-deploy.sh` | hedatu/eguneratu, `sudo`: `.env` (lehen aldian), `composer`, assetak, `migrate`, `db:seed`, cacheak, langilea |
+| `deploy/beta/deploy.sh`, `create-admin.sh` | gauza bera Mac-etik SSH bidez (VPNa behar da) |
 
-- Mac-etik zerbitzarira SSH bidez iristea: `10.2.x.x` IsardVDI-ren sare pribatua da. **IsardVDI-ren VPNa (WireGuard) aktibatuta** edo ikastetxeko sarean egon behar da. Proba: `ssh isard@10.2.249.127 true`.
-- SSH gakoa zerbitzarian: `ssh-copy-id isard@10.2.249.127`.
-- `isard` erabiltzaileak `sudo` izan behar du.
-- Mac-ean: Node (assetak konpilatzeko) eta `rsync`.
+## A. Zerbitzaritik zuzenean (IsardVDI kontsolan)
 
-## 1. Zerbitzaria prestatu (behin)
+### 1. Prestatu (behin)
 
 ```bash
-scp app/deploy/beta/provision.sh isard@10.2.249.127:/tmp/
-ssh -t isard@10.2.249.127 'sudo bash /tmp/provision.sh'
+curl -fsSLO https://raw.githubusercontent.com/aeluet/dual/main/app/deploy/beta/provision.sh
+sudo SERVER_IP=10.2.249.127 bash provision.sh
 ```
 
-Zerbitzariaren IPa ez bada lehen interfazearena: `sudo SERVER_IP=10.2.249.127 bash /tmp/provision.sh`.
+Erabiltzailea `isard` ez bada: `sudo DEPLOY_USER=<erabiltzailea> ...`. Talde-aldaketa aplikatzeko, saioa itxi eta berriz ireki.
 
-## 2. Kodea hedatu (eta eguneratu, beti komando bera)
+### 2. Hedatu
 
 ```bash
-app/deploy/beta/deploy.sh                    # isard@10.2.249.127 lehenetsia
+sudo HOST_IP=10.2.249.127 bash /var/www/dual/deploy/beta/server-deploy.sh
 ```
 
-Uneko lan-zuhaitza bidaltzen du (commit-eratu gabeko aldaketak barne): hedatu aurretik `main` garbi egotea gomendatzen da.
-Lehen aldian `.env` sortzen du gako berriekin (`APP_KEY`, `DNI_HASH_KEY`, DB pasahitza). `.env` ez da inoiz gainidazten.
+Lehen aldian `.env` sortzen du gako berriekin (`APP_KEY`, `DNI_HASH_KEY`, DB pasahitza); gero ez da inoiz gainidazten.
 
-## 3. Lehen administratzailea
+### 3. Lehen administratzailea
 
 ```bash
-app/deploy/beta/create-admin.sh "Aitzol Elu" aelu@imaltuna.com
+cd /var/www/dual
+sudo -u www-data php artisan tinker --execute '
+$u = App\Models\User::query()->firstOrNew(["email" => "aelu@imaltuna.com"]);
+$u->name = "Aitzol Elu"; $u->locale = "eu"; $u->save();
+$u->syncRoles([App\Domain\Identity\Enums\Role::Admin->value]);
+echo app(App\Domain\Identity\Actions\InviteUser::class)($u, $u)->url, PHP_EOL;'
 ```
 
-Gonbidapen-esteka inprimatzen du (7 egun). Ireki, pasahitza ezarri eta 2FA aktibatu (administratzaileentzat derrigorrezkoa).
+Gonbidapen-esteka inprimatzen du (7 egun). Ireki nabigatzailean, pasahitza ezarri eta 2FA aktibatu (administratzaileentzat derrigorrezkoa).
 Gainerako irakasleak aplikaziotik gonbidatzen dira, erabiltzaileen pantailatik (`https://10.2.249.127/admin/users`).
+
+### Eguneratu (Mac-ean `git push` egin ondoren)
+
+```bash
+cd /srv/dual && git pull
+sudo HOST_IP=10.2.249.127 BUILD_ASSETS=1 bash /var/www/dual/deploy/beta/server-deploy.sh
+```
+
+## B. Mac-etik SSH bidez (aukerakoa)
+
+IsardVDI-ren VPNarekin (`10.2.x.x` sare pribatua da) eta SSH gakoarekin (`ssh-copy-id isard@10.2.249.127`):
+`app/deploy/beta/deploy.sh` (assetak Mac-ean konpilatu eta lan-zuhaitza `rsync` bidez bidaltzen du) eta
+`app/deploy/beta/create-admin.sh "Aitzol Elu" aelu@imaltuna.com`.
 
 ## 4. Posta (Google Workspace, aelu@imaltuna.com)
 

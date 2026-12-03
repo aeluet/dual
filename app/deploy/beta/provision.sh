@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # DUAL beta — one-off server provisioning (Ubuntu 22.04 / 24.04). Run as root:
 #   sudo bash provision.sh
-# Idempotent: safe to run again. Installs PHP 8.4, MySQL, Nginx, Supervisor, Composer,
+# Idempotent: safe to run again. Installs PHP 8.4, MySQL, Nginx, Supervisor, Composer, Node 22,
 # a self-signed TLS certificate for the server IP, the DB, the Nginx site, the queue worker
 # and the scheduler cron. The code itself is copied by deploy.sh (run from the dev machine).
 set -euo pipefail
 
 APP_DIR=/var/www/dual
+REPO_DIR=/srv/dual
+REPO_URL="${REPO_URL:-https://github.com/aeluet/dual.git}"
 APP_USER=www-data
 DB_NAME=dual
 DB_USER=dual
@@ -26,6 +28,13 @@ fi
 apt-get install -y -q nginx mysql-server supervisor \
     php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml php8.4-curl php8.4-zip \
     php8.4-gd php8.4-intl php8.4-bcmath php8.4-sqlite3 php8.4-readline
+
+# Node 22 (Vite 7 needs >= 20.19) to build the front-end assets on the server.
+if ! command -v node >/dev/null || [[ "$(node -v | cut -d. -f1 | tr -d v)" -lt 22 ]]; then
+    echo "==> Node 22"
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    apt-get install -y -q nodejs
+fi
 
 if ! command -v composer >/dev/null; then
     echo "==> Composer"
@@ -56,10 +65,15 @@ GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 
-echo "==> App directory"
-mkdir -p "${APP_DIR}"
-chown "${DEPLOY_USER}:${APP_USER}" "${APP_DIR}"
-chmod 2775 "${APP_DIR}"
+echo "==> Code (git clone of ${REPO_URL} into ${REPO_DIR}, ${APP_DIR} -> ${REPO_DIR}/app)"
+if [[ ! -d "${REPO_DIR}/.git" ]]; then
+    git clone "${REPO_URL}" "${REPO_DIR}"
+fi
+chown -R "${DEPLOY_USER}:${APP_USER}" "${REPO_DIR}"
+if [[ ! -L "${APP_DIR}" ]]; then
+    rmdir "${APP_DIR}" 2>/dev/null || true
+    ln -s "${REPO_DIR}/app" "${APP_DIR}"
+fi
 # The deploy user copies files; www-data must write storage/ and bootstrap/cache/.
 usermod -aG "${APP_USER}" "${DEPLOY_USER}"
 
